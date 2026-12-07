@@ -8,7 +8,7 @@ const userSchema = new mongoose.Schema({
   emergencyName: { type: String, default: "" },
   emergencyPhone: { type: String, required: true },
   countryCode: { type: String, default: "+91" },
-  role: { type: String, enum: ["user", "admin"], default: "user" },
+  role: { type: String, enum: ["user", "volunteer", "admin"], default: "user" },
 
   phone: { type: String, default: "" },
   phoneVerified: { type: Boolean, default: false },
