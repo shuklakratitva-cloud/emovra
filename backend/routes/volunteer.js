@@ -5,12 +5,15 @@ import Ticket from "../models/Ticket.js";
 import TEMPLATES from "../data/responseTemplates.js";
 import { RESPONSE_WINDOW_MS } from "../utils/ticketing.js";
 
-// If your auth.js exports a NAMED export instead of a default, change the
-// import above to:   import { protect } from "../middleware/auth.js";
-
 const router = express.Router();
 
 router.use(protect, isVolunteer);
+
+/**
+ * Your auth middleware sets req.userId from the JWT payload's `id`.
+ * req.user is the raw decoded token, so req.user._id does NOT exist.
+ * Everything below uses req.userId.
+ */
 
 /** Fields a volunteer may see. No entryId, no studentId, no text. */
 const VIEW =
@@ -47,7 +50,7 @@ router.get("/queue", async (req, res) => {
 /** GET /api/volunteer/mine */
 router.get("/mine", async (req, res) => {
   const mine = await Ticket.find({
-    acceptedBy: req.user._id,
+    acceptedBy: req.userId,
     status: { $in: ["ACCEPTED", "SENT"] },
   })
     .select(VIEW)
@@ -68,11 +71,11 @@ router.post("/tickets/:id/accept", async (req, res) => {
     {
       $set: {
         status: "ACCEPTED",
-        acceptedBy: req.user._id,
+        acceptedBy: req.userId,
         acceptedAt: now,
         dueAt: new Date(now.getTime() + RESPONSE_WINDOW_MS),
       },
-      $push: { audit: { at: now, actor: req.user._id, action: "ACCEPT" } },
+      $push: { audit: { at: now, actor: req.userId, action: "ACCEPT" } },
     },
     { new: true, projection: VIEW }
   );
@@ -86,11 +89,11 @@ router.post("/tickets/:id/accept", async (req, res) => {
 /** POST /api/volunteer/tickets/:id/handback — never penalised */
 router.post("/tickets/:id/handback", async (req, res) => {
   const ticket = await Ticket.findOneAndUpdate(
-    { _id: req.params.id, status: "ACCEPTED", acceptedBy: req.user._id },
+    { _id: req.params.id, status: "ACCEPTED", acceptedBy: req.userId },
     {
       $set: { status: "OPEN", acceptedBy: null, acceptedAt: null, dueAt: null },
       $inc: { handBacks: 1 },
-      $push: { audit: { actor: req.user._id, action: "HANDBACK" } },
+      $push: { audit: { actor: req.userId, action: "HANDBACK" } },
     },
     { new: true, projection: VIEW }
   );
@@ -107,11 +110,11 @@ router.post("/tickets/:id/send", async (req, res) => {
 
   const now = new Date();
   const ticket = await Ticket.findOneAndUpdate(
-    { _id: req.params.id, status: "ACCEPTED", acceptedBy: req.user._id },
+    { _id: req.params.id, status: "ACCEPTED", acceptedBy: req.userId },
     {
       $set: { status: "SENT", sentAt: now, templateKey },
       $push: {
-        audit: { at: now, actor: req.user._id, action: "SEND", detail: templateKey },
+        audit: { at: now, actor: req.userId, action: "SEND", detail: templateKey },
       },
     },
     { new: true }
@@ -119,7 +122,6 @@ router.post("/tickets/:id/send", async (req, res) => {
   if (!ticket) return res.status(404).json({ error: "Not yours or not accepted" });
 
   // Student delivery goes here. Built in a later section.
-  // await deliverToStudent(ticket.studentId, TEMPLATES[templateKey].body[ticket.lang]);
 
   const inWindow = ticket.dueAt && now <= ticket.dueAt;
   res.json({ ok: true, inWindow, points: inWindow ? 5 : 0 });
