@@ -1,3 +1,4 @@
+import volunteerRoutes from "./routes/volunteer.js";
 import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
@@ -90,6 +91,7 @@ const otpLimiter = rateLimit({
 app.use("/api/", generalLimiter);
 app.use("/api/analyze", analyzeLimiter);
 app.use("/api/chat", analyzeLimiter);
+app.use("/api/volunteer", volunteerRoutes);
 app.use("/api/voice", analyzeLimiter);
 app.use("/api/chatbot", analyzeLimiter);
 app.use("/api/otp", otpLimiter);
