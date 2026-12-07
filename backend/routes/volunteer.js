@@ -77,7 +77,7 @@ router.post("/tickets/:id/accept", async (req, res) => {
       },
       $push: { audit: { at: now, actor: req.userId, action: "ACCEPT" } },
     },
-    { new: true, projection: VIEW }
+    { returnDocument: "after", projection: VIEW }
   );
 
   if (!ticket) {
@@ -95,7 +95,7 @@ router.post("/tickets/:id/handback", async (req, res) => {
       $inc: { handBacks: 1 },
       $push: { audit: { actor: req.userId, action: "HANDBACK" } },
     },
-    { new: true, projection: VIEW }
+    { returnDocument: "after", projection: VIEW }
   );
   if (!ticket) return res.status(404).json({ error: "Not yours or not accepted" });
   res.json(ticket);
@@ -117,7 +117,7 @@ router.post("/tickets/:id/send", async (req, res) => {
         audit: { at: now, actor: req.userId, action: "SEND", detail: templateKey },
       },
     },
-    { new: true }
+    { returnDocument: "after" }
   );
   if (!ticket) return res.status(404).json({ error: "Not yours or not accepted" });
 
