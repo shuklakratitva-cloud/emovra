@@ -1,4 +1,6 @@
+import supportRoutes from "./routes/support.js";
 import volunteerRoutes from "./routes/volunteer.js";
+import { sweepTickets } from "./utils/ticketing.js";
 import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
@@ -92,6 +94,7 @@ const otpLimiter = rateLimit({
 app.use("/api/", generalLimiter);
 app.use("/api/analyze", analyzeLimiter);
 app.use("/api/chat", analyzeLimiter);
+app.use("/api/support", supportRoutes);
 app.use("/api/messages", chatRoutes);
 app.use("/api/volunteer", volunteerRoutes);
 app.use("/api/voice", analyzeLimiter);
@@ -290,3 +293,7 @@ app.listen(PORT, "0.0.0.0", () => {
   console.log(`🔴 Entries: RED + ORANGE only -> entries collection`);
   console.log(`📱 OTP: Random OTP every time + phone verify -> otps + users collection`);
 });
+
+setInterval(() => {
+  sweepTickets().catch((e) => console.error("[sweep]", e.message));
+}, 60 * 1000);
