@@ -34,6 +34,7 @@ import privateJournalRoutes from "./routes/privateJournal.js";
 import activityTrackingRoutes from "./routes/activityTracking.js";
 import insightsRoutes from "./routes/insights.js";
 import sleepRoutes from "./routes/sleep.js";
+import chatRoutes from "./routes/chat.js";
 import goalsRoutes from "./routes/goals.js";
 import quizRoutes from "./routes/quiz.js";
 import profileRoutes from "./routes/profile.js";
@@ -91,6 +92,7 @@ const otpLimiter = rateLimit({
 app.use("/api/", generalLimiter);
 app.use("/api/analyze", analyzeLimiter);
 app.use("/api/chat", analyzeLimiter);
+app.use("/api/messages", chatRoutes);
 app.use("/api/volunteer", volunteerRoutes);
 app.use("/api/voice", analyzeLimiter);
 app.use("/api/chatbot", analyzeLimiter);
