@@ -1,0 +1,189 @@
+import express from "express";
+import protect from "../middleware/auth.js";
+import Ticket from "../models/Ticket.js";
+import Message from "../models/Message.js";
+import User from "../models/User.js";
+import {
+  checkVolunteerMessage,
+  checkStudentMessage,
+} from "../utils/messageFilter.js";
+
+const router = express.Router();
+router.use(protect);
+
+const MAX_LEN = 2000;
+
+/** Work out this caller's side of a ticket, or null if they have no business here. */
+async function sideFor(ticket, userId, role) {
+  if (!ticket) return null;
+  if (ticket.studentId && String(ticket.studentId) === String(userId)) return "student";
+  if (ticket.acceptedBy && String(ticket.acceptedBy) === String(userId)) return "volunteer";
+  if (role === "admin") return "admin";
+  return null;
+}
+
+/** GET /api/chat/:ticketId */
+router.get("/:ticketId", async (req, res) => {
+  const ticket = await Ticket.findById(req.params.ticketId);
+  const side = await sideFor(ticket, req.userId, req.user.role);
+  if (!side) return res.status(403).json({ msg: "Not your conversation" });
+
+  const messages = await Message.find({ ticketId: ticket._id })
+    .sort({ createdAt: 1 })
+    .limit(300)
+    .lean();
+
+  let volunteerName = "A volunteer";
+  if (ticket.acceptedBy) {
+    const v = await User.findById(ticket.acceptedBy).select("name").lean();
+    if (v?.name) volunteerName = v.name.trim().split(/\s+/)[0];
+  }
+
+  res.json({
+    side,
+    status: ticket.status,
+    closed: ticket.status === "SENT" || ticket.status === "ESCALATED",
+    volunteerName,
+    messages: messages.map((m) => ({
+      _id: m._id,
+      from: m.from,
+      text: m.text,
+      createdAt: m.createdAt,
+      mine: m.from === side,
+    })),
+  });
+});
+
+/** POST /api/chat/:ticketId  { text } */
+router.post("/:ticketId", async (req, res) => {
+  const text = String(req.body?.text || "").trim();
+  if (!text) return res.status(400).json({ msg: "Empty message" });
+  if (text.length > MAX_LEN) {
+    return res.status(400).json({ msg: `Keep it under ${MAX_LEN} characters` });
+  }
+
+  const ticket = await Ticket.findById(req.params.ticketId);
+  const side = await sideFor(ticket, req.userId, req.user.role);
+  if (!side || side === "admin") {
+    return res.status(403).json({ msg: "Not your conversation" });
+  }
+  if (ticket.status === "ESCALATED") {
+    return res.status(409).json({ msg: "This conversation has been escalated to an adult." });
+  }
+  if (ticket.status !== "ACCEPTED") {
+    return res.status(409).json({ msg: "This conversation is not open." });
+  }
+
+  // ---------------------------------------------------------- screening
+  if (side === "volunteer") {
+    const check = checkVolunteerMessage(text);
+    if (check.blocked) {
+      // Record the attempt. Repeated blocks are how you find a volunteer
+      // who should not be doing this. The text itself is not stored.
+      ticket.audit.push({
+        at: new Date(),
+        actor: req.userId,
+        action: "MESSAGE_BLOCKED",
+        detail: check.category,
+      });
+      await ticket.save();
+      return res.status(422).json({ msg: check.reason, category: check.category });
+    }
+  } else {
+    const check = checkStudentMessage(text);
+
+    if (check.crisis) {
+      // Flag it, but the message still goes through.
+      ticket.audit.push({
+        at: new Date(),
+        actor: req.userId,
+        action: "CRISIS_LANGUAGE",
+        detail: check.matched || "",
+      });
+      await ticket.save();
+    }
+
+    if (check.blocked) {
+      return res.status(422).json({ msg: check.reason, gentle: true });
+    }
+  }
+  // -----------------------------------------------------------------
+
+  const msg = await Message.create({
+    ticketId: ticket._id,
+    from: side,
+    senderId: req.userId,
+    text,
+  });
+
+  // After a student says something that reads like a crisis, put the
+  // helplines in front of them immediately, without waiting for the
+  // volunteer to think of it.
+  if (side === "student") {
+    const check = checkStudentMessage(text);
+    if (check.crisis) {
+      const already = await Message.exists({
+        ticketId: ticket._id,
+        from: "system",
+        text: /Tele-MANAS/,
+      });
+      if (!already) {
+        await Message.create({
+          ticketId: ticket._id,
+          from: "system",
+          senderId: null,
+          text:
+            "If you need someone qualified right now, Tele-MANAS is 14416 and Kiran is 1800-599-0019. Both are free, open all night, and in your language.",
+        });
+      }
+    }
+  }
+
+  res.status(201).json({
+    _id: msg._id,
+    from: msg.from,
+    text: msg.text,
+    createdAt: msg.createdAt,
+    mine: true,
+  });
+});
+
+/** POST /api/chat/:ticketId/escalate  { reason } */
+router.post("/:ticketId/escalate", async (req, res) => {
+  const reason = String(req.body?.reason || "").trim().slice(0, 300);
+
+  const ticket = await Ticket.findById(req.params.ticketId);
+  const side = await sideFor(ticket, req.userId, req.user.role);
+  if (side !== "volunteer" && side !== "admin") {
+    return res.status(403).json({ msg: "Not your conversation" });
+  }
+
+  await Message.create({
+    ticketId: ticket._id,
+    from: "system",
+    senderId: null,
+    text:
+      "This conversation has been passed to an adult on the Emovra team. " +
+      "If you need someone right now, Tele-MANAS is 14416 and Kiran is 1800-599-0019, both free and open all night.",
+  });
+
+  ticket.status = "ESCALATED";
+  ticket.audit.push({
+    at: new Date(),
+    actor: req.userId,
+    action: "CHAT_ESCALATED",
+    detail: reason || "no reason given",
+  });
+  await ticket.save();
+
+  try {
+    const mod = await import("../utils/ticketing.js");
+    if (mod.notifyAdultForTicket) await mod.notifyAdultForTicket(ticket);
+  } catch (e) {
+    console.error("[chat] escalation notify failed:", e.message);
+  }
+
+  res.json({ ok: true, status: "ESCALATED" });
+});
+
+export default router;
