@@ -39,10 +39,16 @@ router.get("/:ticketId", async (req, res) => {
     if (v?.name) volunteerName = v.name.trim().split(/\s+/)[0];
   }
 
+  // Only the volunteer is told. The student never sees this.
+  const flagged =
+    side !== "student" &&
+    ticket.audit?.some((a) => a.action === "CRISIS_LANGUAGE");
+
   res.json({
     side,
     status: ticket.status,
     closed: ticket.status === "SENT" || ticket.status === "ESCALATED",
+    flagged: Boolean(flagged),
     volunteerName,
     messages: messages.map((m) => ({
       _id: m._id,
@@ -116,29 +122,6 @@ router.post("/:ticketId", async (req, res) => {
     text,
   });
 
-  // After a student says something that reads like a crisis, put the
-  // helplines in front of them immediately, without waiting for the
-  // volunteer to think of it.
-  if (side === "student") {
-    const check = checkStudentMessage(text);
-    if (check.crisis) {
-      const already = await Message.exists({
-        ticketId: ticket._id,
-        from: "system",
-        text: /Tele-MANAS/,
-      });
-      if (!already) {
-        await Message.create({
-          ticketId: ticket._id,
-          from: "system",
-          senderId: null,
-          text:
-            "If you need someone qualified right now, Tele-MANAS is 14416 and Kiran is 1800-599-0019. Both are free, open all night, and in your language.",
-        });
-      }
-    }
-  }
-
   res.status(201).json({
     _id: msg._id,
     from: msg.from,
@@ -163,8 +146,7 @@ router.post("/:ticketId/escalate", async (req, res) => {
     from: "system",
     senderId: null,
     text:
-      "This conversation has been passed to the Emovra team. " +
-      "If you need someone right now, Tele-MANAS is 14416 and Kiran is 1800-599-0019, both free and open all night.",
+      "This conversation has been passed to the Emovra team. Someone will be in touch.",
   });
 
   ticket.status = "ESCALATED";
