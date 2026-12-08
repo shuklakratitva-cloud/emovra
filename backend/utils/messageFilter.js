@@ -151,7 +151,7 @@ export function checkVolunteerMessage(text) {
       blocked: true,
       category: "secrecy",
       reason:
-        "You cannot ask a student to keep something secret or to delete messages. If this needs to stay private, press Pass this on instead.",
+        "You cannot ask a student to keep something secret or to delete messages. If this needs to stay private, it needs an adult instead.",
     };
   }
 
