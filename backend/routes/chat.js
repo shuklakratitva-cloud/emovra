@@ -68,7 +68,7 @@ router.post("/:ticketId", async (req, res) => {
     return res.status(403).json({ msg: "Not your conversation" });
   }
   if (ticket.status === "ESCALATED") {
-    return res.status(409).json({ msg: "This conversation has been escalated to an adult." });
+    return res.status(409).json({ msg: "This conversation has been passed to the Emovra team." });
   }
   if (ticket.status !== "ACCEPTED") {
     return res.status(409).json({ msg: "This conversation is not open." });
@@ -163,7 +163,7 @@ router.post("/:ticketId/escalate", async (req, res) => {
     from: "system",
     senderId: null,
     text:
-      "This conversation has been passed to an adult on the Emovra team. " +
+      "This conversation has been passed to the Emovra team. " +
       "If you need someone right now, Tele-MANAS is 14416 and Kiran is 1800-599-0019, both free and open all night.",
   });
 
@@ -178,7 +178,7 @@ router.post("/:ticketId/escalate", async (req, res) => {
 
   try {
     const mod = await import("../utils/ticketing.js");
-    if (mod.notifyAdultForTicket) await mod.notifyAdultForTicket(ticket);
+    if (mod.notifyEscalationForTicket) await mod.notifyEscalationForTicket(ticket);
   } catch (e) {
     console.error("[chat] escalation notify failed:", e.message);
   }
