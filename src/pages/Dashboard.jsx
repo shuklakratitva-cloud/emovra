@@ -1,3 +1,4 @@
+import TalkToVolunteer from "../components/TalkToVolunteer";
 import { useEffect, useState, useRef, lazy, Suspense } from "react";
 import { useNavigate, useLocation, Routes, Route } from "react-router-dom";
 import {
@@ -435,6 +436,7 @@ export default function Dashboard() {
                   both screens now; it self-hides unless one is actually
                   due, so the duplicate costs one request and shows once. */}
               <FollowUpCard />
+                            <TalkToVolunteer lang="en" />
                             <div className="ev-card" style={{ marginBottom: 14 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
                   <div>
