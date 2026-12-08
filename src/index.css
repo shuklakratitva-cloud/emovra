@@ -62,3 +62,79 @@ footer { background: var(--card-bg); border-top: 1px solid var(--border); margin
   border: 1px solid rgba(255,255,255,0.08) !important;
   color: white !important;
 }
+/* "Talk to a volunteer" — append to whichever stylesheet your main app loads */
+
+.ttv {
+  background: #171b16;
+  border: 1px solid #2d3429;
+  border-radius: 18px;
+  padding: 22px;
+  max-width: 460px;
+  color: #ecefe2;
+  font-family: inherit;
+}
+.ttv h3 { margin: 0 0 8px; font-size: 19px; color: #ecefe2; }
+.ttv p { margin: 0 0 14px; font-size: 14.5px; line-height: 1.5; color: #b3bbac; }
+.ttv b { color: #d4b07a; }
+
+.ttv-btn {
+  appearance: none;
+  border: none;
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  background: #d4b07a;
+  color: #241b0c;
+  border-radius: 12px;
+  padding: 14px 18px;
+  width: 100%;
+  cursor: pointer;
+}
+.ttv-btn:hover { filter: brightness(1.06); }
+.ttv-btn:disabled { opacity: .6; cursor: not-allowed; }
+
+.ttv-ghost {
+  appearance: none;
+  font: inherit;
+  font-size: 14px;
+  background: none;
+  border: 1px solid #343b2e;
+  color: #b3bbac;
+  border-radius: 10px;
+  padding: 9px 16px;
+  cursor: pointer;
+  margin-top: 6px;
+}
+
+.ttv-small {
+  font-size: 12.5px !important;
+  color: #8c9486 !important;
+  margin: 14px 0 0 !important;
+  line-height: 1.5;
+}
+
+.ttv-err {
+  margin: 12px 0 0 !important;
+  padding: 9px 12px;
+  background: #3a211d;
+  color: #f09c92;
+  border-radius: 10px;
+  font-size: 13.5px !important;
+}
+
+.ttv-waiting { text-align: center; }
+.ttv-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #9eb294;
+  margin: 4px auto 14px;
+  animation: ttv-pulse 1.6s ease-in-out infinite;
+}
+@keyframes ttv-pulse {
+  0%, 100% { opacity: .35; transform: scale(.85); }
+  50%      { opacity: 1;   transform: scale(1.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ttv-dot { animation: none; opacity: .8; }
+}
