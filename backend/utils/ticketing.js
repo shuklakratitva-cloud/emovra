@@ -18,15 +18,18 @@ export async function createTicket({ entry, riskLevel, lang, surface }) {
     riskLevel,
     lang: lang || "en",
     surface: surface || "checkin",
-    status: riskLevel === "RED" ? "ESCALATED" : "OPEN",
+    // RED now sits in the queue like ORANGE so a volunteer can reach the
+    // person quickly. It is ALSO escalated below. Both, never one instead
+    // of the other.
+    status: "OPEN",
     audit: [{ action: "CREATE", detail: riskLevel }],
   });
 
-  if (riskLevel === "ORANGE") {
-    notifyVolunteers(ticket).catch((e) =>
-      console.error("[ticketing] volunteer push failed:", e.message)
-    );
-  } else {
+  notifyVolunteers(ticket).catch((e) =>
+    console.error("[ticketing] volunteer push failed:", e.message)
+  );
+
+  if (riskLevel === "RED") {
     notifyEscalation(ticket).catch((e) =>
       console.error("[ticketing] escalation failed:", e.message)
     );
@@ -43,9 +46,18 @@ async function notifyVolunteers(ticket) {
   const subs = await PushSubscription.find({ userId: { $in: ids } }).lean();
   if (!subs.length) return;
 
+  const title =
+    ticket.riskLevel === "RED"
+      ? "RED — someone needs help now"
+      : ticket.origin === "student"
+      ? "Someone asked to talk"
+      : "New orange ticket";
+
   const payload = JSON.stringify({
-    title: ticket.origin === "student" ? "Someone asked to talk" : "New orange ticket",
-    body: `${String(ticket.lang).toUpperCase()} · respond within 15 minutes`,
+    title,
+    body: `${String(ticket.lang).toUpperCase()} · respond within ${
+      ticket.riskLevel === "RED" ? "5" : "15"
+    } minutes`,
     data: { url: "/", ticketId: String(ticket._id) },
   });
 
