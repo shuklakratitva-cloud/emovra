@@ -4,6 +4,7 @@ import Alert from "../models/Alert.js";
 import { encrypt } from "./crypto.js";
 import { entryFingerprint, dedupCutoff } from "./entryFingerprint.js";
 import { scheduleFollowUp } from "./scheduleFollowUp.js";
+import { createTicket } from "./ticketing.js";
 
 function log(tag, risk, score, category, extra = "") {
   console.log(`[${tag}] Risk:${risk} Score:${score} Cat:${category} ${extra}`);
@@ -73,7 +74,9 @@ export async function saveAnalysis({
   }
 
   try {
-    await Entry.create({
+    // The saved document is captured now, because the volunteer ticket
+    // created below has to point at a row that actually exists.
+    const entry = await Entry.create({
       userId: safeUserId,
       anonId: safeUserId ? "" : String(userLabel),
       riskLevel,
@@ -89,6 +92,17 @@ export async function saveAnalysis({
     });
     entrySaved = true;
     log("ENTRY-SAVED", riskLevel, score, category, `Saved to entries User:${userLabel}`);
+
+    // Put it in front of a volunteer. Fire and forget on purpose: a failure
+    // in ticketing, push or mail must never stop a disclosure being stored.
+    // Everything reaching this line is already RED or ORANGE, because the
+    // PRIVACY-SKIP check above returned for anything else.
+    createTicket({
+      entry,
+      riskLevel,
+      lang: "en",
+      surface: "checkin",
+    }).catch((e) => console.error("[saveAnalysis] createTicket:", e.message));
 
     // A RED disclosure earns a check-back tomorrow. Only for a real
     // authenticated user - an anonymous entry has nobody to follow up with.
