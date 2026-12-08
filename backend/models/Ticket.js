@@ -2,33 +2,44 @@ import mongoose from "mongoose";
 
 /**
  * A dispatch ticket. Deliberately holds NO disclosure text.
- * The student's words stay encrypted on the Entry; a ticket only points at it.
+ *
+ * Two ways one is born:
+ *   origin "classifier"  the AI flagged something the student wrote
+ *   origin "student"     the student pressed "Talk to a volunteer"
+ *
+ * The second kind has no Entry behind it, which is why entryId is optional.
  */
 const ticketSchema = new mongoose.Schema(
   {
     entryId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Entry",
-      required: true,
+      default: null, // null when the student asked directly
       index: true,
     },
     studentId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      default: null, // null for anonymous (optionalAuth) entries
+      default: null,
+    },
+
+    origin: {
+      type: String,
+      enum: ["classifier", "student"],
+      default: "classifier",
     },
 
     riskLevel: { type: String, enum: ["ORANGE", "RED"], required: true },
     lang: { type: String, enum: ["en", "hi", "hinglish"], default: "en" },
     surface: {
       type: String,
-      enum: ["journal", "checkin", "chatbot", "voice"],
+      enum: ["journal", "checkin", "chatbot", "voice", "request"],
       default: "checkin",
     },
 
     status: {
       type: String,
-      enum: ["OPEN", "ACCEPTED", "SENT", "EXPIRED", "ESCALATED"],
+      enum: ["OPEN", "ACCEPTED", "SENT", "EXPIRED", "ESCALATED", "CLOSED"],
       default: "OPEN",
       index: true,
     },
@@ -55,7 +66,7 @@ const ticketSchema = new mongoose.Schema(
 
 ticketSchema.index({ status: 1, riskLevel: 1, createdAt: 1 });
 ticketSchema.index({ acceptedBy: 1, status: 1 });
-// Matches the 30-day TTL already on Entry and Alert.
+ticketSchema.index({ studentId: 1, status: 1 });
 ticketSchema.index({ createdAt: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 30 });
 
 const Ticket = mongoose.models.Ticket || mongoose.model("Ticket", ticketSchema);
