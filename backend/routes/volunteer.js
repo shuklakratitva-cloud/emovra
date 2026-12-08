@@ -32,17 +32,15 @@ router.get("/templates", (req, res) => {
 
 /** GET /api/volunteer/queue */
 router.get("/queue", async (req, res) => {
-  const open = await Ticket.find({ status: "OPEN", riskLevel: "ORANGE" })
+  // RED first, then oldest first. A red waiting two minutes outranks an
+  // orange waiting twenty.
+  const open = await Ticket.find({ status: "OPEN" })
     .select(VIEW)
-    .sort({ createdAt: 1 })
+    .sort({ riskLevel: 1, createdAt: 1 }) // "RED" < "ORANGE" alphabetically
     .limit(50)
     .lean();
 
-  const redCount = await Ticket.countDocuments({
-    riskLevel: "RED",
-    status: "ESCALATED",
-    createdAt: { $gt: new Date(Date.now() - 24 * 60 * 60 * 1000) },
-  });
+  const redCount = open.filter((t) => t.riskLevel === "RED").length;
 
   res.json({ open, redCount });
 });
@@ -66,14 +64,19 @@ router.get("/mine", async (req, res) => {
  */
 router.post("/tickets/:id/accept", async (req, res) => {
   const now = new Date();
+
+  // Reds get a 5 minute window, not 15.
+  const target = await Ticket.findById(req.params.id).select("riskLevel").lean();
+  const windowMs = target?.riskLevel === "RED" ? 5 * 60 * 1000 : RESPONSE_WINDOW_MS;
+
   const ticket = await Ticket.findOneAndUpdate(
-    { _id: req.params.id, status: "OPEN", riskLevel: "ORANGE" },
+    { _id: req.params.id, status: "OPEN" },
     {
       $set: {
         status: "ACCEPTED",
         acceptedBy: req.userId,
         acceptedAt: now,
-        dueAt: new Date(now.getTime() + RESPONSE_WINDOW_MS),
+        dueAt: new Date(now.getTime() + windowMs),
       },
       $push: { audit: { at: now, actor: req.userId, action: "ACCEPT" } },
     },
@@ -83,6 +86,22 @@ router.post("/tickets/:id/accept", async (req, res) => {
   if (!ticket) {
     return res.status(409).json({ error: "Already taken or no longer open" });
   }
+
+  // A volunteer taking a RED does NOT replace the escalation. It fires too,
+  // every time, so the ticket is never sitting with a student alone.
+  if (ticket.riskLevel === "RED") {
+    (async () => {
+      try {
+        const mod = await import("../utils/ticketing.js");
+        if (mod.notifyEscalationForTicket) {
+          await mod.notifyEscalationForTicket(ticket);
+        }
+      } catch (e) {
+        console.error("[volunteer] red accept follow-up failed:", e.message);
+      }
+    })();
+  }
+
   res.json(ticket);
 });
 
