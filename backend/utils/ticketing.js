@@ -27,8 +27,8 @@ export async function createTicket({ entry, riskLevel, lang, surface }) {
       console.error("[ticketing] volunteer push failed:", e.message)
     );
   } else {
-    notifyAdult(ticket).catch((e) =>
-      console.error("[ticketing] adult escalation failed:", e.message)
+    notifyEscalation(ticket).catch((e) =>
+      console.error("[ticketing] escalation failed:", e.message)
     );
   }
 
@@ -44,7 +44,7 @@ async function notifyVolunteers(ticket) {
   if (!subs.length) return;
 
   const payload = JSON.stringify({
-    title: "New orange ticket",
+    title: ticket.origin === "student" ? "Someone asked to talk" : "New orange ticket",
     body: `${String(ticket.lang).toUpperCase()} · respond within 15 minutes`,
     data: { url: "/", ticketId: String(ticket._id) },
   });
@@ -57,24 +57,24 @@ async function notifyVolunteers(ticket) {
 }
 
 /**
- * RED path. Until ESCALATION_EMAIL is set, this only logs.
- * Do NOT tell the student anyone was alerted while this is a no-op.
+ * The escalation path. Goes to whoever is in ESCALATION_EMAIL.
+ * Until that env var is set, this only logs, which is the honest state.
  */
-async function notifyAdult(ticket) {
+async function notifyEscalation(ticket) {
   const to = process.env.ESCALATION_EMAIL;
   if (!to) {
     console.warn(
-      `[ticketing] RED ${ticket._id} has no ESCALATION_EMAIL set. Nobody was notified.`
+      `[ticketing] Ticket ${ticket._id} escalated but ESCALATION_EMAIL is not set. Nobody was notified.`
     );
     return;
   }
 
   try {
     const mailer = await import("./mailer.js");
-    const send = mailer.sendMail || mailer.default;
+    const send = mailer.sendEmail || mailer.sendMail || mailer.default;
     await send({
       to,
-      subject: `Emovra RED ${ticket._id}`,
+      subject: `Emovra escalation ${ticket._id}`,
       text: [
         `Ticket: ${ticket._id}`,
         `Raised: ${new Date(ticket.createdAt).toISOString()}`,
@@ -86,7 +86,7 @@ async function notifyAdult(ticket) {
     });
     await Ticket.updateOne(
       { _id: ticket._id },
-      { $push: { audit: { action: "ADULT_NOTIFIED", detail: to } } }
+      { $push: { audit: { action: "ESCALATION_NOTIFIED", detail: to } } }
     );
   } catch (e) {
     console.error("[ticketing] mailer:", e.message);
@@ -122,7 +122,7 @@ export async function sweepTickets() {
     );
   }
 
-  // Anything still OPEN after 30 minutes is a coordinator problem.
+  // Anything still OPEN after 30 minutes nobody has claimed.
   const cutoff = new Date(now.getTime() - 30 * 60 * 1000);
   const abandoned = await Ticket.find({
     status: "OPEN",
@@ -136,6 +136,11 @@ export async function sweepTickets() {
       { $set: { status: "ESCALATED" }, $push: { audit: { action: "UNCLAIMED_ESCALATED" } } }
     );
     const full = await Ticket.findById(t._id);
-    if (full) await notifyAdult(full);
+    if (full) await notifyEscalation(full);
   }
 }
+
+export {
+  notifyEscalation as notifyEscalationForTicket,
+  notifyVolunteers as notifyVolunteersForTicket,
+};
