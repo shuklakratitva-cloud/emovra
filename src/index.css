@@ -2,11 +2,11 @@
 
 :root {
   --bg: #F6F3E1;
-  --card-bg: #FFF9EA;
+  --card-bg: #ffffff;
   --text: #2F3A2C;
   --muted: #5B6656;
   --border: rgba(47,58,44,0.14);
-  --primary: #4F6B45;
+  --primary: #3A5230;
   --primary-2: #9EB294;
   --shadow: 0 10px 30px rgba(0,0,0,0.06);
   --radius: 16px;
@@ -67,7 +67,7 @@ footer { background: var(--card-bg); border-top: 1px solid var(--border); margin
 .ttv {
   background: var(--card-bg, #fff);
   border: 1px solid var(--border, rgba(47,58,44,0.14));
-  box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent-ink, #4F6B45) 16%, transparent);
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent-ink, #3A5230) 16%, transparent);
   border-radius: 18px;
   padding: 22px;
   max-width: 460px;
@@ -76,7 +76,7 @@ footer { background: var(--card-bg); border-top: 1px solid var(--border); margin
 }
 .ttv h3 { margin: 0 0 8px; font-size: 19px; color: var(--text, #2F3A2C); }
 .ttv p { margin: 0 0 14px; font-size: 14.5px; line-height: 1.5; color: var(--muted, #5B6656); }
-.ttv b { color: var(--accent-ink, #4F6B45); }
+.ttv b { color: var(--accent-ink, #3A5230); }
 
 .ttv-btn {
   appearance: none;

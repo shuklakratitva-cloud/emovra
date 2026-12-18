@@ -44,14 +44,14 @@ textarea:focus{border-color:var(--accent-ink);box-shadow:0 0 0 3px color-mix(in 
    the chosen background is light or dark. */
 :root, [data-theme="dark"], [data-theme="light"] {
   --bg: #F6F3E1;
-  --card-bg: #FFF9EA;
+  --card-bg: #FFFFFF;
   --text: #2F3A2C;
-  --text-h: #4F6B45;
+  --text-h: #3A5230;
   --muted: #5B6656;
   --border: rgba(47,58,44,0.14);
   --surface: #FBF8EE;
   --accent: #F2B48C;
-  --accent-ink: #4F6B45;
+  --accent-ink: #3A5230;
   --on-accent: #2F3A2C;
   --risk-green: #2F7D3C;
   --risk-orange: #A3500B;
