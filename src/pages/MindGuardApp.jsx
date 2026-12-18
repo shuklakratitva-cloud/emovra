@@ -1166,7 +1166,6 @@ export default function MindGuardApp() {
           /* The top bar takes each look's own background, so the tabs sit on the page instead of a white strip. */
           .mg-look-journal .mg-header{background:#4F6B45!important;--text:#E9E4BF;--text-h:#FFFDF6;--muted:#CCCEB0;--accent-ink:#E9E4BF}
           .mg-look-cozy .mg-header{background:#E9E4BF!important}
-          .mg-look-pinboard .mg-header{background-color:#C9A77C!important;background-image:radial-gradient(rgba(90,60,30,.25) 1px,transparent 1.5px),radial-gradient(rgba(255,240,210,.25) 1px,transparent 1.5px)!important;background-size:9px 9px,13px 13px!important;background-position:0 0,4px 6px!important;--accent-ink:#2F3A2C}
           .mg-look-journal .mg-header button:not(.mg-tab-pill){background:rgba(255,253,246,.1)!important;color:#FFFDF6!important;border-color:rgba(233,228,191,.5)!important}
           /* No white boxes in the themed looks: each one tints its cards, typing box and buttons. */
           .mg-look-journal .mg-main{--card-bg:#FFFDF6;--surface:#F7F1D3}
@@ -1178,12 +1177,23 @@ export default function MindGuardApp() {
           .mg-look-cozy .mg-header button:not(.mg-tab-pill){background:#FFF8E6!important}
           .mg-look-pinboard .mg-main{--card-bg:#FBF3D5;--surface:#FFFBEA}
           .mg-look-pinboard .mg-main::before{background:#FBF3D5!important}
-          .mg-look-pinboard .mg-main div[style*="var(--card-bg)"]{border:none!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
-          .mg-look-pinboard .mg-main textarea{background:repeating-linear-gradient(#FFFBEA 0 27px,#e6dcc0 27px 28px)!important;line-height:28px!important}
+          .mg-look-pinboard .mg-main{padding-top:30px!important}
+          .mg-look-pinboard .mg-main div[style*="var(--card-bg)"]{border:none!important;box-shadow:none!important;padding:4px 26px 0!important}
+          .mg-look-pinboard .mg-main h3{font-size:1.75em!important;margin:0 0 14px!important}
+          .mg-look-pinboard .mg-main textarea{background-color:#FFFBEA!important;background-image:repeating-linear-gradient(transparent 0 31px,#e6dcc0 31px 32px)!important;background-attachment:local!important;line-height:32px!important;padding:2px 14px!important;border:1px solid #eadfbf!important;border-radius:4px!important}
+          .mg-look-pinboard .mg-btn-row{justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:18px!important}
+          .mg-look-pinboard .mg-btn-speak{order:1}.mg-look-pinboard .mg-btn-clear{order:2;margin-right:auto}
+          .mg-look-pinboard .mg-btn-analyze{order:3;padding:12px 26px!important;font-size:15px!important;transform:rotate(-2deg);box-shadow:2px 3px 0 #2F3A2C!important}
+          .mg-look-pinboard .mg-btn-speak,.mg-look-pinboard .mg-btn-clear{padding:9px 16px!important;font-size:13px!important}
+          @media (max-width:520px){.mg-look-pinboard .mg-btn-analyze{flex-basis:100%;margin-top:4px;transform:rotate(-1deg)}.mg-look-pinboard .mg-main div[style*="var(--card-bg)"]{padding:4px 12px 0!important}.mg-look-pinboard .mg-main h3{font-size:1.5em!important;line-height:1.2}}
           .mg-look-pinboard .mg-btn-speak,.mg-look-pinboard .mg-btn-clear{border:none!important;border-radius:3px!important;box-shadow:1px 2px 0 rgba(0,0,0,.18)!important;color:#2F3A2C!important}
           .mg-look-pinboard .mg-btn-speak{background:#E7CFB8!important;transform:rotate(-1.5deg)}
           .mg-look-pinboard .mg-btn-clear{background:#D9BF96!important;transform:rotate(1.5deg)}
-          .mg-look-pinboard .mg-header button:not(.mg-tab-pill){background:#FBF3D5!important;border-radius:3px!important;border:none!important;box-shadow:1px 2px 0 rgba(0,0,0,.18)!important}
+          /* Pinboard top: one calm strip of kraft paper above the cork, tabs as straight paper labels. */
+          .mg-look-pinboard .mg-header{background:#EADBC0!important;background-image:none!important;border-bottom:3px solid #B8956A!important;box-shadow:0 4px 10px rgba(0,0,0,.12);--text-h:#2F3A2C;--text:#2F3A2C;--accent-ink:#2F3A2C}
+          .mg-look-pinboard .mg-header button:not(.mg-tab-pill){background:#FFFDF6!important;border:1px solid rgba(47,58,44,.25)!important;border-radius:999px!important}
+          .mg-look-pinboard .mg-tab-pill{border-radius:6px 6px 2px 2px!important;border:none!important;background:#FFFDF6!important;color:#2F3A2C!important;box-shadow:0 2px 0 rgba(0,0,0,.12)!important;transform:none!important}
+          .mg-look-pinboard .mg-tab-pill[style*="rotate(-1.5deg)"]{background:#F2B48C!important;box-shadow:0 2px 0 #B8956A!important;font-weight:800!important}
           /* ---------- Journal: an open diary ---------- */
           html:not([data-bg-image="1"]) .mg-board.mg-look-journal{background-color:#4F6B45!important;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.2px)!important;background-size:18px 18px!important}
           .mg-look-journal .mg-tabs{gap:4px!important;align-items:flex-end;max-width:752px!important}
@@ -1214,9 +1224,6 @@ export default function MindGuardApp() {
 
           /* ---------- Pinboard: notes on a corkboard ---------- */
           html:not([data-bg-image="1"]) .mg-board.mg-look-pinboard{background-color:#C9A77C!important;background-image:radial-gradient(rgba(90,60,30,.25) 1px,transparent 1.5px),radial-gradient(rgba(255,240,210,.25) 1px,transparent 1.5px)!important;background-size:9px 9px,13px 13px!important;background-position:0 0,4px 6px!important}
-          .mg-look-pinboard .mg-tab-pill{border-radius:2px!important;border:none!important;background:#FFFDF6!important;color:#2F3A2C!important;box-shadow:2px 3px 0 rgba(0,0,0,.18)!important;transform:rotate(-1.5deg)!important}
-          .mg-look-pinboard .mg-tab-pill:nth-child(even){transform:rotate(1.6deg)!important}
-          .mg-look-pinboard .mg-tab-pill[style*="rotate(-1.5deg)"]{background:#F2B48C!important;transform:rotate(-3deg) translateY(-3px)!important}
           .mg-look-pinboard .mg-main{isolation:isolate;padding:40px 28px 30px!important;color:#2F3A2C;--text:#2F3A2C;--text-h:#2F3A2C;--muted:#6b7363}
           .mg-look-pinboard .mg-main::before{content:"";position:absolute;inset:0 16px;background:#FFFDF6;box-shadow:4px 10px 20px rgba(0,0,0,.28);transform:rotate(-.6deg);z-index:-1}
           .mg-look-pinboard .mg-main h1,.mg-look-pinboard .mg-main h2,.mg-look-pinboard .mg-main h3{font-family:'Instrument Serif',Georgia,serif!important;font-style:italic;font-weight:400!important}
@@ -1301,7 +1308,7 @@ export default function MindGuardApp() {
                     outline: "none",
                   }}
                 />
-                <div
+                <div className="mg-btn-row"
                   style={{
                     display: "flex",
                     gap: 10,
@@ -1310,7 +1317,7 @@ export default function MindGuardApp() {
                     alignItems: "center",
                   }}
                 >
-                  <button
+                  <button className="mg-btn-analyze"
                     onClick={handleAnalyze}
                     disabled={loading}
                     style={{
