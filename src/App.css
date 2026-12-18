@@ -44,7 +44,7 @@ textarea:focus{border-color:var(--accent-ink);box-shadow:0 0 0 3px color-mix(in 
    the chosen background is light or dark. */
 :root, [data-theme="dark"], [data-theme="light"] {
   --bg: #F6F3E1;
-  --card-bg: #FFFFFF;
+  --card-bg: #FFF9EA;
   --text: #2F3A2C;
   --text-h: #4F6B45;
   --muted: #5B6656;
