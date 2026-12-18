@@ -284,6 +284,10 @@ export default function Dashboard() {
         .ev-card { background: var(--card-bg); border: 1px solid color-mix(in srgb, var(--accent-ink) 22%, transparent); border-radius: 22px; padding: 20px; box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent-ink) 16%, transparent); }
         .ev-hello-sticker { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; border: 3px solid #fff; background: var(--surface); margin-right: 12px; flex-shrink: 0; box-shadow: 0 4px 10px rgba(0,0,0,0.12); transform: rotate(-6deg); }
         .ev-hello-sticker img { width: 90%; margin: 5%; display: block; }
+        .ev-card { position: relative; }
+        .ev-st { position: absolute; pointer-events: none; z-index: 2; filter: drop-shadow(0 0 0 #fff) drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 3px 5px rgba(0,0,0,0.18)); }
+        .ev-st.ev-st-plain { filter: drop-shadow(0 3px 4px rgba(0,0,0,0.22)); }
+        @media (max-width: 640px) { .ev-st { transform: scale(0.8); } }
         .ev-card-title { font-size: 13.5px; font-weight: 700; margin: 0 0 4px; color: var(--text-h); }
         .ev-bento-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
         .ev-mini-card { cursor: pointer; transition: transform 0.15s, border-color 0.15s; }
@@ -457,6 +461,7 @@ export default function Dashboard() {
               </div>
 
                             <div className="ev-card">
+                <img className="ev-st" src="/stickers/mix/pink-bow.webp" alt="" aria-hidden="true" style={{ top: -18, right: 70, width: 54, transform: "rotate(10deg)" }} />
                 <h3 className="ev-card-title">{t("dashboard.moodThisWeek")}</h3>
                 <svg viewBox="0 0 620 150" style={{ width: "100%", height: 150, marginTop: 10, overflow: "visible" }}>
                   <defs>
@@ -500,6 +505,7 @@ export default function Dashboard() {
 
                             <div className="ev-bento-row">
                 <div className="ev-card ev-mini-card" onClick={() => goTo("journal")}>
+                  <img className="ev-st" src="/stickers/mix/blue-butterfly.webp" alt="" aria-hidden="true" style={{ top: -16, right: -10, width: 50, transform: "rotate(14deg)" }} />
                   <h3 className="ev-card-title"><Moon size={14} style={{ verticalAlign: -2, marginRight: 4 }} />{t("dashboard.sleep")}</h3>
                   <div style={{ marginTop: 8, height: 74, borderRadius: 14, background: "linear-gradient(160deg,#4F6B45,#2F3A2C)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                     <Sparkles size={26} color="var(--accent-ink)" />
@@ -527,6 +533,7 @@ export default function Dashboard() {
 
                             <div className="ev-bento-row">
                 <div className="ev-card ev-mini-card" onClick={() => goTo("sanctuary")}>
+                  <img className="ev-st" src="/stickers/mix/pearl-shell.webp" alt="" aria-hidden="true" style={{ bottom: -12, right: -8, width: 46, transform: "rotate(-10deg)" }} />
                   <h3 className="ev-card-title">🪨 {t("dashboard.zenGarden")}</h3>
                   <div style={{ marginTop: 8, height: 74, borderRadius: 14, background: "linear-gradient(160deg,#E9E4BF,#CCCEB0)" }} />
                   <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 10 }}>{t("dashboard.openSanctuary")}</div>
@@ -578,6 +585,7 @@ export default function Dashboard() {
               )}
 
                             <div id="ev-challenges" className="ev-card" style={{ marginTop: 14 }}>
+                <img className="ev-st ev-st-plain" src="/stickers/mix/pink-tape.webp" alt="" aria-hidden="true" style={{ top: -16, right: 28, width: 84, transform: "rotate(-4deg)" }} />
                 <h3 className="ev-card-title" style={{ marginBottom: 10 }}>🎯 {t("dash.todaysChallenges")}</h3>
                 {data?.challenges?.map((c) => (
                   <div key={c.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--bg)", border: "0.5px solid color-mix(in srgb, var(--accent-ink) 18%, transparent)", borderRadius: 16, padding: "12px 16px", marginBottom: 8 }}>
@@ -622,6 +630,7 @@ export default function Dashboard() {
 
               {g?.badges?.length > 0 && (
                 <div className="ev-card" style={{ marginTop: 14 }}>
+                  <img className="ev-st" src="/stickers/mix/pink-hearts.webp" alt="" aria-hidden="true" style={{ top: -14, right: 16, width: 44, transform: "rotate(8deg)" }} />
                   <h3 className="ev-card-title" style={{ marginBottom: 10 }}>🏅 {t("dash.yourBadges")}</h3>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
                     {g.badges.map((b) => (
