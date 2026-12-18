@@ -1,5 +1,6 @@
 export const THEMES = {
-  "classic-black-gold": { id: "classic-black-gold", name: "Classic Black & Gold", bg: "#0a0a0c", card: "rgba(18,18,20,0.95)", accent: "#d4b07a", text: "#e8dcc6" },
+  "emovra-garden": { id: "emovra-garden", name: "Emovra Garden", bg: "#F6F3E1", card: "#FFFFFF", accent: "#F2B48C", text: "#2F3A2C", accentInk: "#4F6B45" },
+  "black-gold":    { id: "black-gold",    name: "Classic Black & Gold", bg: "#0a0a0c", card: "rgba(18,18,20,0.95)", accent: "#d4b07a", text: "#e8dcc6" },
 
   "midnight-violet":    { id: "midnight-violet",    name: "Midnight Violet",      bg: "#1d1430", card: "rgba(38,26,58,0.95)", accent: "#a78bfa", text: "#e8dcf0" },
   "forest-calm":        { id: "forest-calm",        name: "Forest Calm",          bg: "#132a1c", card: "rgba(22,46,30,0.95)", accent: "#86efac", text: "#dcf5e0" },
@@ -51,5 +52,8 @@ export function resolveTheme(user) {
   if (user?.themePreference && THEMES[user.themePreference]) {
     return { ...THEMES[user.themePreference], backgroundImage: bgImage };
   }
-  return { ...THEMES["classic-black-gold"], backgroundImage: bgImage };
+  // "classic-black-gold" was the old default that every account got
+  // automatically, so it now means "the default" (Emovra Garden). The dark
+  // look is still available to pick as "black-gold".
+  return { ...THEMES["emovra-garden"], backgroundImage: bgImage };
 }
