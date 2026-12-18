@@ -65,12 +65,14 @@ if (t.backgroundImage && !videoBg) {
   const overlay = `linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55))`;
   const bgImageValue = `${overlay}, url(${t.backgroundImage})`;
   root.style.setProperty("--bg-image", bgImageValue);
+  root.dataset.bgImage = "1";
   document.body.style.setProperty("background-image", bgImageValue, "important");
   document.body.style.setProperty("background-size", "cover", "important");
   document.body.style.setProperty("background-position", "center", "important");
   document.body.style.setProperty("background-attachment", "fixed", "important");
 } else {
   root.style.setProperty("--bg-image", "none");
+  root.dataset.bgImage = "0";
   document.body.style.removeProperty("background-image");
   document.body.style.removeProperty("background-size");
   document.body.style.removeProperty("background-position");
