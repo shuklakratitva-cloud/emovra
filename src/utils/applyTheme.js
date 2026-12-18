@@ -2,10 +2,10 @@ import { API_BASE as API } from "../config/api.js";
 const DEFAULT_THEME = {
   id: "emovra-garden",
   bg: "#F6F3E1",
-  card: "#FFF9EA",
+  card: "#FFFFFF",
   accent: "#F2B48C",
   text: "#2F3A2C",
-  accentInk: "#4F6B45",
+  accentInk: "#3A5230",
 };
 
 // Rough brightness of a colour string ("#rrggbb", "#rgb" or "rgb(a)(...)"),
