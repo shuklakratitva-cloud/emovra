@@ -285,7 +285,6 @@ export default function Dashboard() {
         .ev-hello-sticker { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; border: 3px solid #fff; background: var(--surface); margin-right: 12px; flex-shrink: 0; box-shadow: 0 4px 10px rgba(0,0,0,0.12); transform: rotate(-6deg); }
         .ev-hello-sticker img { width: 90%; margin: 5%; display: block; }
         .ev-card { position: relative; }
-        .ev-shell .ev-card, .ev-shell .ttv, .ev-shell footer { --card-bg: #FFF9EA; --surface: #F7F1D3; background: #FFF9EA !important; }
         .ev-st { position: absolute; pointer-events: none; z-index: 2; filter: drop-shadow(0 0 0 #fff) drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 3px 5px rgba(0,0,0,0.18)); }
         .ev-st.ev-st-plain { filter: drop-shadow(0 3px 4px rgba(0,0,0,0.22)); }
         @media (max-width: 640px) { .ev-st { transform: scale(0.8); } }

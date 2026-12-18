@@ -1158,12 +1158,10 @@ export default function MindGuardApp() {
           @media (max-width:1100px){.mg-side-stickers{display:none}.mg-strip-stickers{display:flex;justify-content:center;gap:14px;margin:-4px 0 14px}}
           @media (prefers-reduced-motion:reduce){.mg-float{animation:none}.mg-tab-pill{transition:none}}
           @media (max-width:480px){.mg-hi{display:none}.mg-header-actions{gap:6px!important}}
-          /* Basic: warm instead of white - the bar matches the page, cards are cream. */
-          .mg-look-basic .mg-header{background:#F6F3E1!important}
-          .mg-look-basic .mg-header button:not(.mg-tab-pill){background:#FFF9EA!important}
-          .mg-look-basic .mg-main{--card-bg:#FFF9EA;--surface:#F7F1D3}
-          .mg-look-basic .mg-main div[style*="var(--card-bg)"]{border:1.5px solid #CCCEB0!important}
-          .mg-look-basic .mg-btn-speak,.mg-look-basic .mg-btn-clear{background:#FFF9EA!important;border:1.5px solid #9EB294!important;color:#2F3A2C!important}
+          /* Basic follows the student's theme: the bar uses the page colour, cards use their card colour. */
+          .mg-look-basic .mg-header{background:var(--bg)!important}
+          .mg-look-basic .mg-header button:not(.mg-tab-pill){background:var(--card-bg)!important}
+          .mg-look-basic .mg-btn-speak,.mg-look-basic .mg-btn-clear{background:var(--card-bg)!important;border:1.5px solid color-mix(in srgb, var(--accent-ink) 45%, transparent)!important;color:var(--text-h)!important}
 
           /* The top bar takes each look's own background, so the tabs sit on the page instead of a white strip. */
           .mg-look-journal .mg-header{background:#4F6B45!important;--text:#E9E4BF;--text-h:#FFFDF6;--muted:#CCCEB0;--accent-ink:#E9E4BF}
