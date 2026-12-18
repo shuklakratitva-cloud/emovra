@@ -118,7 +118,7 @@ export default function CloudPrompts() {
                   fontWeight: 600,
                   padding: "8px 12px",
                   borderRadius: 10,
-                  border: "1px solid rgba(212,176,122,0.5)",
+                  border: "1px solid color-mix(in srgb, var(--accent-ink) 60%, transparent)",
                   boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
                   width: "max-content",
                   maxWidth: 190,

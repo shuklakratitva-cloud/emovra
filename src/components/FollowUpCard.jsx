@@ -79,7 +79,7 @@ export default function FollowUpCard() {
 
   const card = {
     background: "var(--card-bg, #fff)",
-    border: "1px solid rgba(212,176,122,0.45)",
+    border: "1px solid color-mix(in srgb, var(--accent-ink) 54%, transparent)",
     padding: "20px 22px",
     borderRadius: 16,
     marginBottom: 18,

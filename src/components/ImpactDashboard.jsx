@@ -46,15 +46,15 @@ export default function ImpactDashboard({ token }) {
   return (
     <div
       style={{
-        background: "rgba(18,18,20,0.95)",
-        border: "0.5px solid rgba(212,197,160,0.18)",
+        background: "var(--card-bg)",
+        border: "0.5px solid color-mix(in srgb, var(--accent-ink) 22%, transparent)",
         borderRadius: 12,
         padding: 20,
         marginTop: 20,
       }}
     >
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-        <h2 style={{ color: "#d4c5a0", margin: 0, fontSize: 18 }}>📊 Impact Overview</h2>
+        <h2 style={{ color: "var(--text-h)", margin: 0, fontSize: 18 }}>📊 Impact Overview</h2>
         {note && <span style={{ fontSize: 11, color: "#666" }}>{note}</span>}
       </div>
 
@@ -90,8 +90,8 @@ function StatTile({ label, value, accent = "#d4c5a0" }) {
   return (
     <div
       style={{
-        background: "#141416",
-        border: "0.5px solid rgba(212,197,160,0.12)",
+        background: "var(--surface)",
+        border: "0.5px solid color-mix(in srgb, var(--accent-ink) 14%, transparent)",
         borderRadius: 10,
         padding: "12px 14px",
       }}
@@ -129,7 +129,7 @@ function DailyTrendChart({ data }) {
             y1={height - padding}
             x2={width - padding}
             y2={height - padding}
-            stroke="rgba(255,255,255,0.12)"
+            stroke="var(--muted)"
           />
           {data.map((d, i) => {
             const barHeight = (d.count / max) * (height - padding * 2);
@@ -143,7 +143,7 @@ function DailyTrendChart({ data }) {
                 width={Math.max(barWidth, 2)}
                 height={Math.max(barHeight, 1)}
                 rx={2}
-                fill="#d4c5a0"
+                fill="var(--text-h)"
               >
                 <title>{`${d.date}: ${d.count} check-in${d.count === 1 ? "" : "s"}`}</title>
               </rect>

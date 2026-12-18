@@ -35,7 +35,7 @@ function Poetry() {
   }
   return (
     <div>
-      <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={t("creativeExpression.poetryPlaceholder")} rows={6} style={{ width: "100%", padding: 12, borderRadius: 10, border: "1px solid var(--border)", background: "#0f0f11", color: "var(--text)", fontFamily: "inherit" }} />
+      <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={t("creativeExpression.poetryPlaceholder")} rows={6} style={{ width: "100%", padding: 12, borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)", fontFamily: "inherit" }} />
       <button onClick={savePoem} style={{ marginTop: 10, padding: "8px 18px", borderRadius: 999, border: "none", background: "var(--accent)", color: "#000", fontWeight: 700, cursor: "pointer" }}>{t("creativeExpression.save")}</button>
       {saved.map((p, i) => (
         <div key={i} style={{ marginTop: 14, padding: 12, borderRadius: 10, border: "1px solid var(--border)", whiteSpace: "pre-wrap", fontSize: 13, lineHeight: 1.6 }}>{p.text}</div>
@@ -68,7 +68,7 @@ function StickerJournal() {
         ))}
       </div>
       <div style={{ marginTop: 10, minHeight: 32, fontSize: 24 }}>{entryStickers.join(" ")}</div>
-      <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("creativeExpression.stickerNotePlaceholder")} style={{ width: "100%", marginTop: 8, padding: "8px 12px", borderRadius: 8, border: "1px solid var(--border)", background: "#0f0f11", color: "var(--text)" }} />
+      <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("creativeExpression.stickerNotePlaceholder")} style={{ width: "100%", marginTop: 8, padding: "8px 12px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)" }} />
       <button onClick={saveEntry} style={{ marginTop: 10, padding: "8px 18px", borderRadius: 999, border: "none", background: "var(--accent)", color: "#000", fontWeight: 700, cursor: "pointer" }}>{t("creativeExpression.saveEntry")}</button>
       {saved.slice(0, 8).map((e, i) => (
         <div key={i} style={{ marginTop: 10, fontSize: 18 }}>{e.stickers.join(" ")} {e.note && <span style={{ fontSize: 12, opacity: 0.6 }}>- {e.note}</span>}</div>
@@ -102,12 +102,12 @@ function Scrapbook() {
           <button key={s} onClick={() => setSticker(s)} style={{ fontSize: 20, padding: 6, borderRadius: 8, cursor: "pointer", border: sticker === s ? "2px solid var(--accent)" : "1px solid var(--border)", background: "transparent" }}>{s}</button>
         ))}
       </div>
-      <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("creativeExpression.scrapbookPlaceholder")} rows={3} style={{ width: "100%", marginTop: 10, padding: 10, borderRadius: 10, border: "1px solid var(--border)", background: "#0f0f11", color: "var(--text)" }} />
+      <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("creativeExpression.scrapbookPlaceholder")} rows={3} style={{ width: "100%", marginTop: 10, padding: 10, borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)" }} />
       <button onClick={savePage} style={{ marginTop: 10, padding: "8px 18px", borderRadius: 999, border: "none", background: "var(--accent)", color: "#000", fontWeight: 700, cursor: "pointer" }}>{t("creativeExpression.addPage")}</button>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 10, marginTop: 18 }}>
         {pages.map((p, i) => (
-          <div key={i} style={{ padding: 12, borderRadius: 10, border: "1px solid var(--border)", background: "rgba(212,176,122,0.05)" }}>
+          <div key={i} style={{ padding: 12, borderRadius: 10, border: "1px solid var(--border)", background: "color-mix(in srgb, var(--accent-ink) 6%, transparent)" }}>
             <div style={{ fontSize: 22 }}>{p.sticker}</div>
             <p style={{ fontSize: 12, margin: "6px 0 0", lineHeight: 1.4 }}>{p.note}</p>
           </div>
@@ -133,7 +133,7 @@ export default function CreativeExpression() {
       <p style={{ fontSize: 12, opacity: 0.6 }}>{t("creativeExpression.subtitle")}</p>
       <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
         {TABS.map((tab) => (
-          <button key={tab.id} onClick={() => setActive(tab.id)} style={{ padding: "8px 14px", borderRadius: 999, fontSize: 12, cursor: "pointer", border: active === tab.id ? "1px solid var(--accent)" : "1px solid var(--border)", background: active === tab.id ? "rgba(212,176,122,0.15)" : "transparent", color: active === tab.id ? "var(--text-h)" : "var(--muted)", fontWeight: active === tab.id ? 700 : 500 }}>
+          <button key={tab.id} onClick={() => setActive(tab.id)} style={{ padding: "8px 14px", borderRadius: 999, fontSize: 12, cursor: "pointer", border: active === tab.id ? "1px solid var(--accent)" : "1px solid var(--border)", background: active === tab.id ? "color-mix(in srgb, var(--accent-ink) 18%, transparent)" : "transparent", color: active === tab.id ? "var(--text-h)" : "var(--muted)", fontWeight: active === tab.id ? 700 : 500 }}>
             {t(tab.labelKey)}
           </button>
         ))}

@@ -52,7 +52,7 @@ export default function Chatbot() {
           <div key={i} style={{
             alignSelf: m.role === "user" ? "flex-end" : "flex-start",
             maxWidth: "80%",
-            background: m.role === "user" ? "#d4b07a" : "rgba(212,197,160,0.1)",
+            background: m.role === "user" ? "var(--accent)" : "color-mix(in srgb, var(--accent-ink) 12%, transparent)",
             color: m.role === "user" ? "#000" : "var(--text)",
             border: m.role === "user" ? "none" : "1px solid var(--border)",
             padding: "10px 14px",
@@ -80,7 +80,7 @@ export default function Chatbot() {
           placeholder={t("chatbot.placeholder")}
           style={{ flex: 1, resize: "none", padding: 10, borderRadius: 12, border: "1px solid var(--border)", background: "transparent", color: "var(--text)", fontFamily: "inherit" }}
         />
-        <button onClick={send} disabled={loading || !input.trim()} style={{ background: "#d4b07a", color: "#000", border: "none", padding: "0 20px", borderRadius: 12, fontWeight: 700, cursor: "pointer" }}>
+        <button onClick={send} disabled={loading || !input.trim()} style={{ background: "var(--accent)", color: "#000", border: "none", padding: "0 20px", borderRadius: 12, fontWeight: 700, cursor: "pointer" }}>
           {t("chatbot.send")}
         </button>
       </div>

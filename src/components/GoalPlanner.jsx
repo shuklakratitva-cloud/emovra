@@ -76,7 +76,7 @@ export default function GoalPlanner() {
           {milestones.map((m, i) => <li key={i}>{m}</li>)}
         </ul>
       )}
-      <button onClick={createGoal} disabled={creating} style={{ marginTop: 10, background: "#d4b07a", color: "#000", border: "none", padding: "8px 18px", borderRadius: 10, fontWeight: 700, cursor: creating ? "default" : "pointer", opacity: creating ? 0.6 : 1 }}>{creating ? t("goalPlanner.creating") : t("goalPlanner.createButton")}</button>
+      <button onClick={createGoal} disabled={creating} style={{ marginTop: 10, background: "var(--accent)", color: "#000", border: "none", padding: "8px 18px", borderRadius: 10, fontWeight: 700, cursor: creating ? "default" : "pointer", opacity: creating ? 0.6 : 1 }}>{creating ? t("goalPlanner.creating") : t("goalPlanner.createButton")}</button>
 
       <div style={{ marginTop: 20 }}>
         {goals.length === 0 ? <p style={{ fontSize: 13, opacity: 0.6 }}>{t("goalPlanner.empty")}</p> : goals.map((g) => (

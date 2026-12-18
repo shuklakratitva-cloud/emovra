@@ -74,7 +74,7 @@ export default function RiskCard({ analysis, userName, emergencyPhone, emergency
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <span style={{ fontSize: 20 }}>{icon}</span>
-        <span style={{ fontWeight: 700, color: "#d4c5a0", fontSize: 15 }}>{heading}</span>
+        <span style={{ fontWeight: 700, color: "var(--text-h)", fontSize: 15 }}>{heading}</span>
       </div>
 
       <p style={{ marginTop: 10, fontSize: 14, color: "var(--text)", lineHeight: 1.6 }}>
@@ -85,7 +85,7 @@ export default function RiskCard({ analysis, userName, emergencyPhone, emergency
         <div style={{ marginTop: 14, display: "flex", gap: 10, flexWrap: "wrap" }}>
           <a href="tel:14416" style={{
             display: "inline-flex", alignItems: "center", gap: 6,
-            background: "#d4b07a", color: "#000", padding: "10px 18px",
+            background: "var(--accent)", color: "#000", padding: "10px 18px",
             borderRadius: 20, textDecoration: "none", fontWeight: 700, fontSize: 13
           }}>
             📞 {t("riskCard.callTeleManas", { number: "14416" })}
@@ -124,8 +124,8 @@ export default function RiskCard({ analysis, userName, emergencyPhone, emergency
       {analysis.emotion && (
         <div style={{ marginTop: 12 }}>
           <span style={{
-            background: "rgba(212,197,160,0.12)", color: "#d4c5a0",
-            border: "1px solid rgba(212,197,160,0.25)", padding: "4px 12px",
+            background: "color-mix(in srgb, var(--accent-ink) 14%, transparent)", color: "var(--text-h)",
+            border: "1px solid color-mix(in srgb, var(--accent-ink) 30%, transparent)", padding: "4px 12px",
             borderRadius: 20, fontSize: 11, fontWeight: 600
           }}>
             {t("riskCard.feelingEmotion", { emotion: String(analysis.emotion).toLowerCase() })}

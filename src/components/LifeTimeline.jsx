@@ -43,10 +43,10 @@ export default function LifeTimeline() {
       <p style={{ fontSize: 12, opacity: 0.6 }}>{t("lifeTimeline.subtitle")}</p>
 
       <div style={{ marginTop: 12 }}>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("lifeTimeline.whatHappenedPlaceholder")} style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid var(--border)", background: "#0f0f11", color: "var(--text)" }} />
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("lifeTimeline.whatHappenedPlaceholder")} style={{ width: "100%", padding: "8px 12px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)" }} />
         <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid var(--border)", background: "#0f0f11", color: "var(--text)" }} />
-          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("lifeTimeline.notePlaceholder")} style={{ flex: 1, padding: "8px 12px", borderRadius: 8, border: "1px solid var(--border)", background: "#0f0f11", color: "var(--text)" }} />
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)" }} />
+          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("lifeTimeline.notePlaceholder")} style={{ flex: 1, padding: "8px 12px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)" }} />
         </div>
         <button onClick={addEvent} style={{ marginTop: 8, padding: "8px 18px", borderRadius: 999, border: "none", background: "var(--accent)", color: "#000", fontWeight: 700, cursor: "pointer" }}>{t("lifeTimeline.addToTimeline")}</button>
       </div>

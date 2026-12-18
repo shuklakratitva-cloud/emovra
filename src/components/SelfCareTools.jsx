@@ -19,7 +19,7 @@ function CopingStrategy() {
       <p style={{ fontSize: 12, opacity: 0.7 }}>{t("selfCareTools.copingQuestion")}</p>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
         {Object.keys(COPING_MAP).map((f) => (
-          <button key={f} onClick={() => setFeeling(f)} style={{ padding: "8px 14px", borderRadius: 999, fontSize: 12, cursor: "pointer", border: feeling === f ? "1px solid var(--accent)" : "1px solid var(--border)", background: feeling === f ? "rgba(212,176,122,0.15)" : "transparent", color: "var(--text)" }}>
+          <button key={f} onClick={() => setFeeling(f)} style={{ padding: "8px 14px", borderRadius: 999, fontSize: 12, cursor: "pointer", border: feeling === f ? "1px solid var(--accent)" : "1px solid var(--border)", background: feeling === f ? "color-mix(in srgb, var(--accent-ink) 18%, transparent)" : "transparent", color: "var(--text)" }}>
             {COPING_MAP[f].label}
           </button>
         ))}
@@ -61,7 +61,7 @@ function SelfCareWheel() {
     <div style={{ textAlign: "center" }}>
       <div style={{
         width: 140, height: 140, margin: "10px auto", borderRadius: "50%",
-        background: "conic-gradient(from 0deg, #d4b07a, #a78bfa, #60a5fa, #4ade80, #fbbf24, #f87171, #d4b07a)",
+        background: "conic-gradient(from 0deg, var(--accent), #a78bfa, #60a5fa, #4ade80, #fbbf24, #f87171, #d4b07a)",
         transform: `rotate(${rotation}deg)`, transition: "transform 1.8s cubic-bezier(0.2,0.8,0.2,1)",
         border: "3px solid var(--accent)",
       }} />
@@ -108,7 +108,7 @@ export default function SelfCareTools() {
       <h2>🌿 {t("selfCareTools.heading")}</h2>
       <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
         {TABS.map((tab) => (
-          <button key={tab.id} onClick={() => setActive(tab.id)} style={{ padding: "8px 14px", borderRadius: 999, fontSize: 12, cursor: "pointer", border: active === tab.id ? "1px solid var(--accent)" : "1px solid var(--border)", background: active === tab.id ? "rgba(212,176,122,0.15)" : "transparent", color: active === tab.id ? "var(--text-h)" : "var(--muted)", fontWeight: active === tab.id ? 700 : 500 }}>
+          <button key={tab.id} onClick={() => setActive(tab.id)} style={{ padding: "8px 14px", borderRadius: 999, fontSize: 12, cursor: "pointer", border: active === tab.id ? "1px solid var(--accent)" : "1px solid var(--border)", background: active === tab.id ? "color-mix(in srgb, var(--accent-ink) 18%, transparent)" : "transparent", color: active === tab.id ? "var(--text-h)" : "var(--muted)", fontWeight: active === tab.id ? 700 : 500 }}>
             {tab.emoji} {t(tab.labelKey)}
           </button>
         ))}

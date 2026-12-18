@@ -22,7 +22,7 @@ function GardenScene({ stage }) {
 
       <ellipse cx="110" cy="138" rx="95" ry="9" fill="url(#ev-garden-soil)" opacity="0.45" />
 
-      {stage === 0 && <circle cx="110" cy="131" r="4" fill="#d4b07a" />}
+      {stage === 0 && <circle cx="110" cy="131" r="4" fill="var(--accent-ink)" />}
 
       {stage >= 1 && (
         <g>
@@ -42,7 +42,7 @@ function GardenScene({ stage }) {
       {stage >= 3 && (
         <g>
           <circle cx="110" cy="95" r="10" fill="url(#ev-garden-bloom)" />
-          <circle cx="110" cy="95" r="4" fill="#f6dfa8" />
+          <circle cx="110" cy="95" r="4" fill="var(--text-h)" />
         </g>
       )}
 
@@ -50,10 +50,10 @@ function GardenScene({ stage }) {
         <g>
           <path d="M78,132 C78,121 74,115 78,106" stroke="#5c8f4f" strokeWidth="2.5" fill="none" strokeLinecap="round" />
           <circle cx="78" cy="102" r="7" fill="url(#ev-garden-bloom)" />
-          <circle cx="78" cy="102" r="2.6" fill="#f6dfa8" />
+          <circle cx="78" cy="102" r="2.6" fill="var(--text-h)" />
           <path d="M143,132 C143,120 148,112 143,103" stroke="#5c8f4f" strokeWidth="2.5" fill="none" strokeLinecap="round" />
           <circle cx="143" cy="99" r="7" fill="url(#ev-garden-bloom)" />
-          <circle cx="143" cy="99" r="2.6" fill="#f6dfa8" />
+          <circle cx="143" cy="99" r="2.6" fill="var(--text-h)" />
         </g>
       )}
     </svg>

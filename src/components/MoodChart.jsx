@@ -73,8 +73,8 @@ export default function MoodChart({ history = [] }) {
       <strong>📈 {t("moodChart.titleWithCount", { count: data.length })}</strong>
       <div style={{overflowX:"auto",marginTop:12}}>
         <svg viewBox={`0 0 ${width} ${height}`} style={{width:"100%",height:140,display:"block"}}>
-          <line x1={padding} y1={padding} x2={padding} y2={height-padding} stroke="rgba(255,255,255,0.1)" strokeDasharray="3 3"/>
-          <line x1={padding} y1={height-padding} x2={width-padding} y2={height-padding} stroke="rgba(255,255,255,0.1)" strokeDasharray="3 3"/>
+          <line x1={padding} y1={padding} x2={padding} y2={height-padding} stroke="var(--muted)" strokeDasharray="3 3"/>
+          <line x1={padding} y1={height-padding} x2={width-padding} y2={height-padding} stroke="var(--muted)" strokeDasharray="3 3"/>
           <polyline fill="none" stroke="#8b5cf6" strokeWidth="3" points={points} strokeLinejoin="round" strokeLinecap="round"/>
           {data.map((h,i)=>{
             const x = padding + i * stepX;

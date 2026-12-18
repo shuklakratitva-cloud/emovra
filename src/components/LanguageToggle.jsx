@@ -8,9 +8,9 @@ export default function LanguageToggle({ style }) {
       onClick={toggleLang}
       title={lang === "en" ? "हिंदी में देखें" : "View in English"}
       style={{
-        border: "0.5px solid rgba(212,197,160,0.4)",
+        border: "0.5px solid color-mix(in srgb, var(--accent-ink) 48%, transparent)",
         background: "transparent",
-        color: "#d4c5a0",
+        color: "var(--text-h)",
         padding: "6px 14px",
         borderRadius: 999,
         fontSize: 12,

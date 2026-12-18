@@ -208,13 +208,13 @@ export default function Auth({ onAuth }) {
     } finally { setForgotLoading(false); }
   };
 
-  const inputStyle = { padding: "10px", borderRadius: "8px", color: "black" };
+  const inputStyle = { padding: "10px", borderRadius: "8px", color: "var(--text, #2F3A2C)", background: "var(--surface, #FBF8EE)", border: "1px solid var(--border, rgba(47,58,44,0.2))" };
 
   if (needsGoogleSignup) {
     return (
-      <div style={{ maxWidth: "420px", margin: "50px auto", padding: "25px", background: "var(--card-bg, #1e1e2f)", borderRadius: "12px", color: "white" }}>
+      <div style={{ maxWidth: "420px", margin: "50px auto", padding: "25px", background: "var(--card-bg, #ffffff)", borderRadius: "18px", color: "var(--text, #2F3A2C)", border: "1px solid var(--border, rgba(47,58,44,0.14))", boxShadow: "6px 6px 0 color-mix(in srgb, var(--accent-ink, #4F6B45) 20%, transparent)" }}>
         <h2>{t("auth.almostThere")}</h2>
-        <p style={{ fontSize: 13, color: "#a78bfa", marginTop: 8 }}>
+        <p style={{ fontSize: 13, color: "var(--accent-ink, #4F6B45)", marginTop: 8 }}>
           {t("auth.signedInAs", { name: needsGoogleSignup.name || needsGoogleSignup.email })}
         </p>
         <form onSubmit={handleCompleteGoogleSignup} style={{ display: "flex", flexDirection: "column", gap: "14px", marginTop: "16px" }}>
@@ -235,13 +235,13 @@ export default function Auth({ onAuth }) {
             </select>
             <input type="tel" placeholder={t("auth.emergencyPhone")} value={googleExtra.emergencyPhone} onChange={(e) => setGoogleExtra({...googleExtra, emergencyPhone: e.target.value})} required style={{ flex: 1, padding: "10px", borderRadius: "8px", color: "black" }} />
           </div>
-          {googleError && <p style={{ fontSize: 12, color: "#fca5a5", margin: 0 }}>{googleError}</p>}
-          <button type="submit" disabled={googleLoading} style={{ padding: "12px", background: "#8b5cf6", color: "white", border: "none", borderRadius: "8px", cursor: "pointer", fontWeight: "bold" }}>
+          {googleError && <p style={{ fontSize: 12, color: "var(--risk-red, #B42318)", margin: 0 }}>{googleError}</p>}
+          <button type="submit" disabled={googleLoading} style={{ padding: "12px", background: "var(--accent, #F2B48C)", color: "var(--on-accent, #2F3A2C)", border: "none", borderRadius: "8px", cursor: "pointer", fontWeight: "bold" }}>
             {googleLoading ? t("auth.finishingUp") : t("auth.finishSigningUp")}
           </button>
         </form>
         <p style={{ marginTop: "15px", textAlign: "center" }}>
-          <span onClick={() => { setNeedsGoogleSignup(null); setGoogleCredential(null); setGoogleError(""); }} style={{ color: "#a78bfa", cursor: "pointer", textDecoration: "underline" }}>{t("auth.cancel")}</span>
+          <span onClick={() => { setNeedsGoogleSignup(null); setGoogleCredential(null); setGoogleError(""); }} style={{ color: "var(--accent-ink, #4F6B45)", cursor: "pointer", textDecoration: "underline" }}>{t("auth.cancel")}</span>
         </p>
       </div>
     );
@@ -249,20 +249,20 @@ export default function Auth({ onAuth }) {
 
   if (forgotMode === "request") {
     return (
-      <div style={{ maxWidth: "420px", margin: "50px auto", padding: "25px", background: "var(--card-bg, #1e1e2f)", borderRadius: "12px", color: "white" }}>
+      <div style={{ maxWidth: "420px", margin: "50px auto", padding: "25px", background: "var(--card-bg, #ffffff)", borderRadius: "18px", color: "var(--text, #2F3A2C)", border: "1px solid var(--border, rgba(47,58,44,0.14))", boxShadow: "6px 6px 0 color-mix(in srgb, var(--accent-ink, #4F6B45) 20%, transparent)" }}>
         <h2>{t("auth.resetPassword")}</h2>
-        <p style={{ fontSize: 13, color: "#a78bfa", marginTop: 8 }}>
+        <p style={{ fontSize: 13, color: "var(--accent-ink, #4F6B45)", marginTop: 8 }}>
           {t("auth.enterEmailForCode")}
         </p>
         <form onSubmit={handleSendResetOtp} style={{ display: "flex", flexDirection: "column", gap: "14px", marginTop: "16px" }}>
           <input type="email" placeholder={t("auth.yourAccountEmail")} value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)} required style={inputStyle} />
-          {forgotMsg && <p style={{ fontSize: 12, color: "#fca5a5", margin: 0 }}>{forgotMsg}</p>}
-          <button type="submit" disabled={forgotLoading} style={{ padding: "12px", background: "#8b5cf6", color: "white", border: "none", borderRadius: "8px", cursor: "pointer", fontWeight: "bold" }}>
+          {forgotMsg && <p style={{ fontSize: 12, color: "var(--risk-red, #B42318)", margin: 0 }}>{forgotMsg}</p>}
+          <button type="submit" disabled={forgotLoading} style={{ padding: "12px", background: "var(--accent, #F2B48C)", color: "var(--on-accent, #2F3A2C)", border: "none", borderRadius: "8px", cursor: "pointer", fontWeight: "bold" }}>
             {forgotLoading ? t("auth.sendingCode") : t("auth.sendCode")}
           </button>
         </form>
         <p style={{ marginTop: "15px", textAlign: "center" }}>
-          <span onClick={() => { setForgotMode(null); setForgotMsg(""); }} style={{ color: "#a78bfa", cursor: "pointer", textDecoration: "underline" }}>{t("auth.backToSignInArrow")}</span>
+          <span onClick={() => { setForgotMode(null); setForgotMsg(""); }} style={{ color: "var(--accent-ink, #4F6B45)", cursor: "pointer", textDecoration: "underline" }}>{t("auth.backToSignInArrow")}</span>
         </p>
       </div>
     );
@@ -270,31 +270,31 @@ export default function Auth({ onAuth }) {
 
   if (forgotMode === "reset") {
     return (
-      <div style={{ maxWidth: "420px", margin: "50px auto", padding: "25px", background: "var(--card-bg, #1e1e2f)", borderRadius: "12px", color: "white" }}>
+      <div style={{ maxWidth: "420px", margin: "50px auto", padding: "25px", background: "var(--card-bg, #ffffff)", borderRadius: "18px", color: "var(--text, #2F3A2C)", border: "1px solid var(--border, rgba(47,58,44,0.14))", boxShadow: "6px 6px 0 color-mix(in srgb, var(--accent-ink, #4F6B45) 20%, transparent)" }}>
         <h2>{t("auth.enterCode")}</h2>
-        <p style={{ fontSize: 13, color: "#a78bfa", marginTop: 8 }}>
+        <p style={{ fontSize: 13, color: "var(--accent-ink, #4F6B45)", marginTop: 8 }}>
           {t("auth.enterCodeSentTo", { email: forgotEmail })}
         </p>
         <form onSubmit={handleResetPassword} style={{ display: "flex", flexDirection: "column", gap: "14px", marginTop: "16px" }}>
           <input type="text" inputMode="numeric" placeholder={t("auth.sixDigitCode")} value={forgotOtp} onChange={(e) => setForgotOtp(e.target.value)} required style={inputStyle} />
           <input type="password" placeholder={t("auth.newPassword")} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required style={inputStyle} />
           {forgotMsg && <p style={{ fontSize: 12, color: forgotMsg.includes("reset") ? "#86efac" : "#fca5a5", margin: 0 }}>{forgotMsg}</p>}
-          <button type="submit" disabled={forgotLoading} style={{ padding: "12px", background: "#8b5cf6", color: "white", border: "none", borderRadius: "8px", cursor: "pointer", fontWeight: "bold" }}>
+          <button type="submit" disabled={forgotLoading} style={{ padding: "12px", background: "var(--accent, #F2B48C)", color: "var(--on-accent, #2F3A2C)", border: "none", borderRadius: "8px", cursor: "pointer", fontWeight: "bold" }}>
             {forgotLoading ? t("auth.resetting") : t("auth.resetPassword")}
           </button>
         </form>
         <p style={{ marginTop: "15px", textAlign: "center", display: "flex", justifyContent: "space-between" }}>
-          <span onClick={() => { setForgotMode("request"); setForgotMsg(""); }} style={{ color: "#a78bfa", cursor: "pointer", fontSize: 13, textDecoration: "underline" }}>{t("auth.resendCode")}</span>
-          <span onClick={() => { setForgotMode(null); setForgotMsg(""); }} style={{ color: "#a78bfa", cursor: "pointer", fontSize: 13, textDecoration: "underline" }}>{t("auth.backToSignIn")}</span>
+          <span onClick={() => { setForgotMode("request"); setForgotMsg(""); }} style={{ color: "var(--accent-ink, #4F6B45)", cursor: "pointer", fontSize: 13, textDecoration: "underline" }}>{t("auth.resendCode")}</span>
+          <span onClick={() => { setForgotMode(null); setForgotMsg(""); }} style={{ color: "var(--accent-ink, #4F6B45)", cursor: "pointer", fontSize: 13, textDecoration: "underline" }}>{t("auth.backToSignIn")}</span>
         </p>
       </div>
     );
   }
 
   return (
-    <div style={{ maxWidth: "420px", margin: "50px auto", padding: "25px", background: "var(--card-bg, #1e1e2f)", borderRadius: "12px", color: "white" }}>
+    <div style={{ maxWidth: "420px", margin: "50px auto", padding: "25px", background: "var(--card-bg, #ffffff)", borderRadius: "18px", color: "var(--text, #2F3A2C)", border: "1px solid var(--border, rgba(47,58,44,0.14))", boxShadow: "6px 6px 0 color-mix(in srgb, var(--accent-ink, #4F6B45) 20%, transparent)" }}>
       <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
-        <LanguageToggle style={{ color: "#a78bfa", borderColor: "rgba(167,139,250,0.4)" }} />
+        <LanguageToggle style={{ color: "var(--accent-ink, #4F6B45)", borderColor: "var(--accent-ink, #4F6B45)" }} />
       </div>
       <h2>{isSignup? t("auth.createAccount") : t("auth.signIn")} - Emovra</h2>
       <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "14px", marginTop: "20px" }}>
@@ -321,7 +321,7 @@ export default function Auth({ onAuth }) {
           <small style={{ color: "#ff6b6b", fontSize: "11px" }}>{t("auth.emergencyRequiredNote")}</small>
         </>}
         <input name="password" type="password" placeholder={t("auth.password")} value={form.password} onChange={handleChange} required style={inputStyle} />
-        <button type="submit" disabled={loading} style={{ padding: "12px", background: "#8b5cf6", color: "white", border: "none", borderRadius: "8px", cursor: "pointer", fontWeight: "bold" }}>
+        <button type="submit" disabled={loading} style={{ padding: "12px", background: "var(--accent, #F2B48C)", color: "var(--on-accent, #2F3A2C)", border: "none", borderRadius: "8px", cursor: "pointer", fontWeight: "bold" }}>
           {loading? t("auth.wakingServer") : isSignup? t("auth.signUp") : t("auth.signIn")}
         </button>
       </form>
@@ -329,12 +329,12 @@ export default function Auth({ onAuth }) {
             <div style={{ marginTop: 16, display: "flex", justifyContent: "center" }}>
         <div ref={googleBtnRef} />
       </div>
-      {googleLoading && <p style={{ fontSize: 12, textAlign: "center", color: "#a78bfa", marginTop: 8 }}>{t("auth.signingInGoogle")}</p>}
-      {googleError && <p style={{ fontSize: 12, textAlign: "center", color: "#fca5a5", marginTop: 8 }}>{googleError}</p>}
+      {googleLoading && <p style={{ fontSize: 12, textAlign: "center", color: "var(--accent-ink, #4F6B45)", marginTop: 8 }}>{t("auth.signingInGoogle")}</p>}
+      {googleError && <p style={{ fontSize: 12, textAlign: "center", color: "var(--risk-red, #B42318)", marginTop: 8 }}>{googleError}</p>}
 
       {!isSignup && (
         <p style={{ marginTop: "10px", textAlign: "center" }}>
-          <span onClick={() => { setForgotMode("request"); setForgotEmail(""); setForgotOtp(""); setNewPassword(""); setForgotMsg(""); }} style={{ color: "#a78bfa", cursor: "pointer", fontSize: 13, textDecoration: "underline" }}>
+          <span onClick={() => { setForgotMode("request"); setForgotEmail(""); setForgotOtp(""); setNewPassword(""); setForgotMsg(""); }} style={{ color: "var(--accent-ink, #4F6B45)", cursor: "pointer", fontSize: 13, textDecoration: "underline" }}>
             {t("auth.forgotPassword")}
           </span>
         </p>
@@ -342,7 +342,7 @@ export default function Auth({ onAuth }) {
 
       <p style={{ marginTop: "15px", textAlign: "center" }}>
         {isSignup? t("auth.alreadyHaveAccount") : t("auth.dontHaveAccount")}{" "}
-        <span onClick={() => setIsSignup(!isSignup)} style={{ color: "#a78bfa", cursor: "pointer", textDecoration: "underline" }}>{isSignup? t("auth.signIn") : t("auth.signUp")}</span>
+        <span onClick={() => setIsSignup(!isSignup)} style={{ color: "var(--accent-ink, #4F6B45)", cursor: "pointer", textDecoration: "underline" }}>{isSignup? t("auth.signIn") : t("auth.signUp")}</span>
       </p>
       <LegalCookieBanner />
     </div>

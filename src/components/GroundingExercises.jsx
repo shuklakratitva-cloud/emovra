@@ -56,7 +56,7 @@ export default function GroundingExercises() {
       </div>
 
       <div style={{ marginTop: 16, textAlign: "center" }}>
-        <button onClick={markDone} disabled={markedDone} style={{ padding: "10px 20px", borderRadius: 999, border: "none", background: markedDone ? "#4ade80" : "var(--accent, #d4b07a)", color: "#000", fontWeight: 700, cursor: markedDone ? "default" : "pointer" }}>
+        <button onClick={markDone} disabled={markedDone} style={{ padding: "10px 20px", borderRadius: 999, border: "none", background: markedDone ? "#4ade80" : "var(--accent, var(--accent))", color: "#000", fontWeight: 700, cursor: markedDone ? "default" : "pointer" }}>
           {markedDone ? `✓ ${t("groundingExercises.markedDone")}` : t("groundingExercises.markDone")}
         </button>
       </div>

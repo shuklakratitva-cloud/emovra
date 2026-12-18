@@ -21,8 +21,8 @@ export default function LegalCookieBanner() {
         <h3 style={{ margin: '0 0 8px 0' }}>{t("legalCookieBanner.heading")}</h3>
         <p style={{ fontSize: '13px', color: '#ccc', lineHeight: '1.5' }}>
           {t("legalCookieBanner.description")}
-          {" "}<a href="/privacy-policy" target="_blank" rel="noopener noreferrer" style={{ color: "#d4b07a" }}>{t("legalCookieBanner.privacyPolicyLink")}</a>
-          {" "}{t("legalCookieBanner.orOur")} <a href="/terms-of-service" target="_blank" rel="noopener noreferrer" style={{ color: "#d4b07a" }}>{t("legalCookieBanner.termsOfServiceLink")}</a>
+          {" "}<a href="/privacy-policy" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent-ink)" }}>{t("legalCookieBanner.privacyPolicyLink")}</a>
+          {" "}{t("legalCookieBanner.orOur")} <a href="/terms-of-service" target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent-ink)" }}>{t("legalCookieBanner.termsOfServiceLink")}</a>
         </p>
         {showDetails && <pre style={{ fontSize: '11px', background: '#1a1a1a', padding: '12px', borderRadius: '6px', whiteSpace: 'pre-wrap', maxHeight: '150px', overflowY: 'auto' }}>{LEGAL_CONSENT_TEXT}</pre>}
         <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>

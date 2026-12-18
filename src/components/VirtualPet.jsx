@@ -97,7 +97,7 @@ export default function VirtualPet({ level = 1, xp = 0 }) {
                 display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
                 padding: "10px 14px", borderRadius: 12, cursor: "pointer",
                 border: petType === p.id ? "2px solid var(--accent)" : "1px solid var(--border)",
-                background: petType === p.id ? "rgba(212,176,122,0.15)" : "transparent",
+                background: petType === p.id ? "color-mix(in srgb, var(--accent-ink) 18%, transparent)" : "transparent",
               }}
             >
               <span style={{ fontSize: 22 }}>{p.icon}</span>

@@ -11,7 +11,7 @@ function GratitudeBingo() {
       <p style={{ fontSize: 12, opacity: 0.6 }}>{t("mindGames.bingoInstructions")}</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6, marginTop: 10 }}>
         {PROMPT_KEYS.map((key, i) => (
-          <button key={i} onClick={() => toggle(i)} style={{ padding: 10, borderRadius: 8, fontSize: 11, minHeight: 70, cursor: "pointer", border: checked[i] ? "1px solid var(--accent)" : "1px solid var(--border)", background: checked[i] ? "rgba(212,176,122,0.2)" : "transparent", color: "var(--text)" }}>
+          <button key={i} onClick={() => toggle(i)} style={{ padding: 10, borderRadius: 8, fontSize: 11, minHeight: 70, cursor: "pointer", border: checked[i] ? "1px solid var(--accent)" : "1px solid var(--border)", background: checked[i] ? "color-mix(in srgb, var(--accent-ink) 24%, transparent)" : "transparent", color: "var(--text)" }}>
             {t(key)}
           </button>
         ))}
@@ -53,7 +53,7 @@ export default function MindGames() {
       <h2>🎲 {t("mindGames.title")}</h2>
       <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
         {GAMES.map((g) => (
-          <button key={g.id} onClick={() => setActive(g.id)} style={{ padding: "8px 14px", borderRadius: 999, fontSize: 12, cursor: "pointer", border: active === g.id ? "1px solid var(--accent)" : "1px solid var(--border)", background: active === g.id ? "rgba(212,176,122,0.15)" : "transparent", color: active === g.id ? "var(--text-h)" : "var(--muted)", fontWeight: active === g.id ? 700 : 500 }}>
+          <button key={g.id} onClick={() => setActive(g.id)} style={{ padding: "8px 14px", borderRadius: 999, fontSize: 12, cursor: "pointer", border: active === g.id ? "1px solid var(--accent)" : "1px solid var(--border)", background: active === g.id ? "color-mix(in srgb, var(--accent-ink) 18%, transparent)" : "transparent", color: active === g.id ? "var(--text-h)" : "var(--muted)", fontWeight: active === g.id ? 700 : 500 }}>
             {g.emoji} {t(g.labelKey)}
           </button>
         ))}
