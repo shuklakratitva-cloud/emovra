@@ -14,8 +14,8 @@ const PROMPTS = [
   "Draw how today felt, using only shapes and colour.",
 ];
 
-const CANVAS_BG = "#0f0f11";
-const SWATCHES = ["#d4b07a", "#f87171", "#4ade80", "#60a5fa", "#e8dcc6", "#ffffff"];
+const CANVAS_BG = "#FFFDF6"; // light paper, to match the Emovra Garden theme
+const SWATCHES = ["#4F6B45", "#F2B48C", "#f87171", "#4ade80", "#60a5fa", "#2F3A2C"];
 const BRUSH_SIZES = [{ label: "S", size: 2 }, { label: "M", size: 5 }, { label: "L", size: 10 }, { label: "XL", size: 18 }];
 
 function ColorWheel({ onPick }) {
@@ -62,7 +62,7 @@ export default function CreativeCorner() {
   const { t } = useLanguage();
   const canvasRef = useRef(null);
   const [drawing, setDrawing] = useState(false);
-  const [color, setColor] = useState("#d4b07a");
+  const [color, setColor] = useState("#4F6B45");
   const [brushSize, setBrushSize] = useState(5);
   const [promptIndex, setPromptIndex] = useState(() => Math.floor(Math.random() * PROMPTS.length));
   const [writing, setWriting] = useState("");
@@ -214,7 +214,7 @@ export default function CreativeCorner() {
                     width: 30, height: 26, borderRadius: 6, fontSize: 11, cursor: "pointer",
                     borderWidth: brushSize === b.size ? 2 : 1, borderStyle: "solid",
                     borderColor: brushSize === b.size ? "var(--accent)" : "var(--border)",
-                    background: brushSize === b.size ? "rgba(212,176,122,0.15)" : "transparent",
+                    background: brushSize === b.size ? "color-mix(in srgb, var(--accent-ink) 18%, transparent)" : "transparent",
                     color: "var(--text)",
                   }}
                 >
@@ -227,7 +227,7 @@ export default function CreativeCorner() {
               <button onClick={undo} disabled={!canUndo} style={{ fontSize: 11, background: "transparent", border: "1px solid var(--border)", color: canUndo ? "var(--text)" : "var(--muted)", borderRadius: 8, padding: "6px 10px", cursor: canUndo ? "pointer" : "not-allowed", opacity: canUndo ? 1 : 0.4 }}>{t("creativeCorner.undo")}</button>
               <button onClick={redo} disabled={!canRedo} style={{ fontSize: 11, background: "transparent", border: "1px solid var(--border)", color: canRedo ? "var(--text)" : "var(--muted)", borderRadius: 8, padding: "6px 10px", cursor: canRedo ? "pointer" : "not-allowed", opacity: canRedo ? 1 : 0.4 }}>{t("creativeCorner.redo")}</button>
               <button onClick={clearCanvas} style={{ fontSize: 11, background: "transparent", border: "1px solid var(--border)", color: "var(--text)", borderRadius: 8, padding: "6px 10px", cursor: "pointer" }}>{t("creativeCorner.clear")}</button>
-              <button onClick={download} style={{ fontSize: 11, background: "#d4b07a", border: "none", color: "#000", borderRadius: 8, padding: "6px 10px", cursor: "pointer", fontWeight: 700 }}>{t("creativeCorner.saveImage")}</button>
+              <button onClick={download} style={{ fontSize: 11, background: "var(--accent)", border: "none", color: "#000", borderRadius: 8, padding: "6px 10px", cursor: "pointer", fontWeight: 700 }}>{t("creativeCorner.saveImage")}</button>
             </div>
           </div>
         </div>

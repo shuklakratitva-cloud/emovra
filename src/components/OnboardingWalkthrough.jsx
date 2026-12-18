@@ -36,7 +36,7 @@ export default function OnboardingWalkthrough() {
 
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-      <div style={{ background: "var(--card-bg, #16161a)", borderRadius: 20, padding: 32, maxWidth: 380, width: "100%", textAlign: "center", border: "1px solid var(--border)" }}>
+      <div style={{ background: "var(--card-bg, var(--surface))", borderRadius: 20, padding: 32, maxWidth: 380, width: "100%", textAlign: "center", border: "1px solid var(--border)" }}>
         <div style={{ fontSize: 48 }}>{s.emoji}</div>
         <h2 style={{ color: "var(--text-h)", marginTop: 12 }}>{t(s.titleKey)}</h2>
         <p style={{ fontSize: 14, opacity: 0.75, lineHeight: 1.6, marginTop: 8 }}>{t(s.bodyKey)}</p>

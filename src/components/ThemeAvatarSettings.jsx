@@ -70,7 +70,7 @@ export default function ThemeAvatarSettings({ onProfileUpdate }) {
         bg: next.bg ?? customBg,
         card: next.card ?? customCard,
         accent: next.accent ?? customAccent,
-        text: "#e8dcc6",
+        text: "var(--accent-ink)",
         backgroundImage: current.backgroundImage,
       });
     }, 120);
@@ -122,7 +122,7 @@ export default function ThemeAvatarSettings({ onProfileUpdate }) {
   const MOOD_COLORS = {
     Happy: "#4ade80",
     Calm: "#60a5fa",
-    Neutral: "#d4c5a0",
+    Neutral: "var(--accent)",
     Sad: "#818cf8",
     Anxious: "#fb923c",
     Angry: "#f87171",
@@ -770,7 +770,7 @@ export default function ThemeAvatarSettings({ onProfileUpdate }) {
                   borderRadius: "50%",
                   background: th.accent,
                   display: "inline-block",
-                  border: "1px solid rgba(255,255,255,0.2)",
+                  border: "1px solid color-mix(in srgb, var(--text) 20%, transparent)",
                 }}
               />
               <span style={{ fontSize: 12, color: "var(--text)" }}>{th.name}</span>
@@ -964,7 +964,7 @@ export default function ThemeAvatarSettings({ onProfileUpdate }) {
                     padding: "8px 12px",
                     borderRadius: 8,
                     border: "1px solid var(--border)",
-                    background: "#0f0f11",
+                    background: "var(--surface)",
                     color: "var(--text)",
                     fontSize: 12,
                   }}
@@ -1223,7 +1223,7 @@ export default function ThemeAvatarSettings({ onProfileUpdate }) {
                   padding: "8px 12px",
                   borderRadius: 999,
                   border: !current.avatarAccessory
-                    ? "2px solid #d4b07a"
+                    ? "2px solid var(--accent)"
                     : "1px solid var(--border)",
                   background: "transparent",
                   color: "var(--text)",
@@ -1384,7 +1384,7 @@ export default function ThemeAvatarSettings({ onProfileUpdate }) {
                 fontSize: 12,
                 cursor: "pointer",
                 border: fontScale === opt.v ? "2px solid var(--accent)" : "1px solid var(--border)",
-                background: fontScale === opt.v ? "rgba(212,176,122,0.15)" : "transparent",
+                background: fontScale === opt.v ? "color-mix(in srgb, var(--accent-ink) 18%, transparent)" : "transparent",
                 color: "var(--text)",
               }}
             >
@@ -1401,7 +1401,7 @@ export default function ThemeAvatarSettings({ onProfileUpdate }) {
               fontSize: 12,
               cursor: "pointer",
               border: highContrast ? "2px solid var(--accent)" : "1px solid var(--border)",
-              background: highContrast ? "rgba(212,176,122,0.15)" : "transparent",
+              background: highContrast ? "color-mix(in srgb, var(--accent-ink) 18%, transparent)" : "transparent",
               color: "var(--text)",
             }}
           >
@@ -1480,7 +1480,7 @@ export default function ThemeAvatarSettings({ onProfileUpdate }) {
                   padding: "8px 12px",
                   borderRadius: 8,
                   border: "1px solid var(--border)",
-                  background: "#0f0f11",
+                  background: "var(--surface)",
                   color: "var(--text)",
                 }}
               />
@@ -1541,7 +1541,7 @@ export default function ThemeAvatarSettings({ onProfileUpdate }) {
             padding: "10px 12px",
             borderRadius: 8,
             border: "1px solid var(--border)",
-            background: "#0f0f11",
+            background: "var(--surface)",
             color: "var(--text)",
             fontFamily: "inherit",
             fontSize: 13,

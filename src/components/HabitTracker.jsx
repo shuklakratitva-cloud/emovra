@@ -75,18 +75,18 @@ export default function HabitTracker() {
       <h2 style={{ margin: 0 }}>🌱 {t("habitTracker.heading")}</h2>
       <p style={{ fontSize: 13, opacity: 0.7, marginTop: 4 }}>{t("habitTracker.subtitle")}</p>
 
-      {toast && <div style={{ marginTop: 10, background: "rgba(212,176,122,0.15)", border: "1px solid #d4b07a", borderRadius: 10, padding: 10, fontSize: 13, fontWeight: 600 }}>{toast}</div>}
+      {toast && <div style={{ marginTop: 10, background: "color-mix(in srgb, var(--accent-ink) 18%, transparent)", border: "1px solid var(--accent)", borderRadius: 10, padding: 10, fontSize: 13, fontWeight: 600 }}>{toast}</div>}
 
       <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
         {EMOJI_OPTIONS.map((e) => (
-          <button key={e} onClick={() => setEmoji(e)} style={{ fontSize: 18, padding: "6px 10px", borderRadius: 10, border: emoji === e ? "2px solid #d4b07a" : "1px solid var(--border)", background: "transparent", cursor: "pointer" }}>
+          <button key={e} onClick={() => setEmoji(e)} style={{ fontSize: 18, padding: "6px 10px", borderRadius: 10, border: emoji === e ? "2px solid var(--accent)" : "1px solid var(--border)", background: "transparent", cursor: "pointer" }}>
             {e}
           </button>
         ))}
       </div>
       <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("habitTracker.titlePlaceholder")} style={{ flex: 1, padding: 10, borderRadius: 10, border: "1px solid var(--border)", background: "transparent", color: "var(--text)" }} />
-        <button onClick={addHabit} disabled={adding} style={{ background: "#d4b07a", color: "#000", border: "none", padding: "0 18px", borderRadius: 10, fontWeight: 700, cursor: adding ? "default" : "pointer", opacity: adding ? 0.6 : 1 }}>{adding ? "..." : t("habitTracker.addButton")}</button>
+        <button onClick={addHabit} disabled={adding} style={{ background: "var(--accent)", color: "#000", border: "none", padding: "0 18px", borderRadius: 10, fontWeight: 700, cursor: adding ? "default" : "pointer", opacity: adding ? 0.6 : 1 }}>{adding ? "..." : t("habitTracker.addButton")}</button>
       </div>
 
       <div style={{ marginTop: 16 }}>
@@ -107,7 +107,7 @@ export default function HabitTracker() {
                 {doneToday ? (
                   <span style={{ fontSize: 12, color: "#4ade80", fontWeight: 700 }}>✓ {t("habitTracker.doneToday")}</span>
                 ) : (
-                  <button onClick={() => complete(h._id)} style={{ background: "#d4b07a", color: "#000", border: "none", padding: "6px 14px", borderRadius: 999, fontWeight: 700, fontSize: 12, cursor: "pointer" }}>
+                  <button onClick={() => complete(h._id)} style={{ background: "var(--accent)", color: "#000", border: "none", padding: "6px 14px", borderRadius: 999, fontWeight: 700, fontSize: 12, cursor: "pointer" }}>
                     {t("habitTracker.markDone")}
                   </button>
                 )}

@@ -182,7 +182,7 @@ export default function SafetyPlan() {
               padding: 10,
               borderRadius: 10,
               border: "1px solid var(--border)",
-              background: "#0f0f11",
+              background: "var(--surface)",
               color: "var(--text)",
             }}
           />

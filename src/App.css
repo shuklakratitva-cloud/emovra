@@ -4,8 +4,8 @@
 #spacer{height:40px}
 .primary-btn{
   padding:10px 20px;
-  background:#d4b07a;
-  color:#000;
+  background:var(--accent);
+  color:var(--on-accent);
   border:none;
   border-radius:20px;
   cursor:pointer;
@@ -19,56 +19,43 @@
   padding:10px 18px;
   border-radius:20px;
   cursor:pointer;
-  border:0.5px solid rgba(212,197,160,0.3);
+  border:1px solid var(--accent-ink);
   background:transparent;
-  color:#d4c5a0;
+  color:var(--accent-ink);
   font-weight:600;
   font-size:13px;
   transition:0.2s
 }
-.secondary-btn:hover{background:rgba(212,197,160,0.08)}
+.secondary-btn:hover{background:color-mix(in srgb, var(--accent-ink) 8%, transparent)}
 textarea{
   font-family:inherit;
-  background:#0f0f11;
-  color:#e8dcc6;
-  border:0.5px solid rgba(212,197,160,0.18);
+  background:var(--surface);
+  color:var(--text);
+  border:1px solid var(--border);
   outline:none;
   border-radius:12px
 }
-textarea:focus{border-color:#d4b07a;box-shadow:0 0 0 3px rgba(212,176,122,0.15)}
+textarea:focus{border-color:var(--accent-ink);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent)}
 
-/* === THEME VARIABLES - BLACK & GOLD BY DEFAULT === */
-/* NEW: --accent added. This is the variable src/utils/applyTheme.js
-   overrides at runtime when someone picks a different theme in Settings -
-   previously nothing consumed a variable for the gold accent color at all,
-   it was hardcoded as #d4b07a directly everywhere, so switching themes had
-   nowhere to actually take effect. */
-:root {
-  --bg: #0a0a0c;
-  --card-bg: rgba(18,18,20,0.95);
-  --text: #e8dcc6;
-  --text-h: #d4c5a0;
-  --border: rgba(212,197,160,0.18);
-  --muted: rgba(232,220,198,0.5);
-  --accent: #d4b07a;
-}
-[data-theme="dark"] {
-  --bg: #0a0a0c;
-  --card-bg: rgba(18,18,20,0.95);
-  --text: #e8dcc6;
-  --text-h: #d4c5a0;
-  --border: rgba(212,197,160,0.18);
-  --muted: rgba(232,220,198,0.5);
-  --accent: #d4b07a;
-}
-[data-theme="light"] {
-  --bg: #0a0a0c;
-  --card-bg: rgba(18,18,20,0.95);
-  --text: #e8dcc6;
-  --text-h: #d4c5a0;
-  --border: rgba(212,197,160,0.18);
-  --muted: rgba(232,220,198,0.5);
-  --accent: #d4b07a;
+/* === THEME VARIABLES - EMOVRA GARDEN (Butter, Sage, Peach) BY DEFAULT ===
+   src/utils/applyTheme.js overrides these at runtime when someone picks a
+   different theme in Settings, and works out the derived ones (--muted,
+   --border, --surface, --accent-ink, --on-accent, risk colours) from whether
+   the chosen background is light or dark. */
+:root, [data-theme="dark"], [data-theme="light"] {
+  --bg: #F6F3E1;
+  --card-bg: #FFFFFF;
+  --text: #2F3A2C;
+  --text-h: #4F6B45;
+  --muted: #5B6656;
+  --border: rgba(47,58,44,0.14);
+  --surface: #FBF8EE;
+  --accent: #F2B48C;
+  --accent-ink: #4F6B45;
+  --on-accent: #2F3A2C;
+  --risk-green: #2F7D3C;
+  --risk-orange: #A3500B;
+  --risk-red: #B42318;
 }
 
 body, #root { background: var(--bg) !important; color: var(--text) !important; min-height:100vh; margin:0; transition: background 0.2s, color 0.2s; }
@@ -86,8 +73,8 @@ body, #root { background: var(--bg) !important; color: var(--text) !important; m
   position:sticky;
   top:0;
   z-index:100;
-  background:rgba(10,10,12,0.95) !important;
-  border-bottom:0.5px solid rgba(212,197,160,0.15);
+  background:color-mix(in srgb, var(--bg) 92%, transparent) !important;
+  border-bottom:1px solid var(--border);
   backdrop-filter: blur(20px);
 }
 .header-actions{
@@ -134,8 +121,8 @@ body, #root { background: var(--bg) !important; color: var(--text) !important; m
 
 /* Extra: MoodTracker, Journal, Grounding, TeleManas purple fix */
 button[style*="#8b5cf6"], button[style*="#7c3aed"], button[style*="#a855f7"]{
-  background:#d4b07a !important;
-  color:#000 !important;
+  background:var(--accent) !important;
+  color:var(--on-accent) !important;
 }
 
 /* === RISK COLORS - GREEN ORANGE RED - BLACK GOLD THEME === */
@@ -151,23 +138,23 @@ button[style*="#8b5cf6"], button[style*="#7c3aed"], button[style*="#a855f7"]{
 }
 .risk-GREEN, .risk-green{
   background: rgba(22,163,74,0.15) !important;
-  color: #4ade80 !important;
+  color: var(--risk-green) !important;
   border-color: rgba(74,222,128,0.3) !important;
 }
 .risk-ORANGE, .risk-orange, .risk-YELLOW, .risk-yellow{
   background: rgba(234,88,12,0.15) !important;
-  color: #fb923c !important;
+  color: var(--risk-orange) !important;
   border-color: rgba(251,146,60,0.3) !important;
 }
 .risk-RED, .risk-red{
   background: rgba(220,38,38,0.15) !important;
-  color: #f87171 !important;
+  color: var(--risk-red) !important;
   border-color: rgba(248,113,113,0.3) !important;
 }
 .orange-alert-box{
   background: rgba(234,88,12,0.12) !important;
   border: 1.5px solid rgba(251,146,60,0.4) !important;
-  color: #fb923c !important;
+  color: var(--risk-orange) !important;
   border-radius:12px;
   padding:12px;
 }
@@ -181,10 +168,10 @@ button[style*="#8b5cf6"], button[style*="#7c3aed"], button[style*="#a855f7"]{
    against the dark background without needing to touch every component's
    individual styling. Toggled via Settings, saved to localStorage. */
 body.emovra-high-contrast {
-  --text: #ffffff !important;
-  --text-h: #ffe9b3 !important;
-  --border: rgba(255,255,255,0.45) !important;
-  --muted: #e5e5e5 !important;
+  --text: var(--hc-text, #000000) !important;
+  --text-h: var(--hc-text-h, #1F2D1B) !important;
+  --border: var(--hc-border, rgba(0,0,0,0.5)) !important;
+  --muted: var(--hc-muted, #1a1a1a) !important;
 }
 body.emovra-high-contrast * {
   text-shadow: none !important;
@@ -234,7 +221,7 @@ body.emovra-high-contrast textarea {
   width: 220px;
   flex-shrink: 0;
   padding: 24px 14px;
-  border-right: 0.5px solid rgba(212,197,160,0.15);
+  border-right: 1px solid var(--border);
   display: none;
 }
 .emovra-sidebar-nav-item {
@@ -243,7 +230,7 @@ body.emovra-high-contrast textarea {
   gap: 10px;
   padding: 10px 12px;
   border-radius: 10px;
-  color: rgba(232,220,198,0.65);
+  color: var(--muted);
   font-size: 13px;
   cursor: pointer;
   margin-bottom: 4px;
@@ -251,12 +238,12 @@ body.emovra-high-contrast textarea {
   background: transparent;
 }
 .emovra-sidebar-nav-item:hover {
-  background: rgba(212,197,160,0.06);
+  background: color-mix(in srgb, var(--accent-ink) 7%, transparent);
 }
 .emovra-sidebar-nav-item.active {
-  background: rgba(212,176,122,0.12);
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
   color: var(--text-h);
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--accent-ink);
 }
 .emovra-mobile-tabbar {
   display: flex;

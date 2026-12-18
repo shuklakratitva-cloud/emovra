@@ -65,8 +65,8 @@ function BreathingFlower({ onComplete }) {
               <stop offset="100%" stopColor="#d9799f" />
             </radialGradient>
             <radialGradient id="ev-flower-center" cx="40%" cy="35%" r="70%">
-              <stop offset="0%" stopColor="#f6dfa8" />
-              <stop offset="100%" stopColor="#d4b07a" />
+              <stop offset="0%" stopColor="var(--text-h)" />
+              <stop offset="100%" stopColor="var(--accent-ink)" />
             </radialGradient>
           </defs>
           <g
@@ -74,7 +74,7 @@ function BreathingFlower({ onComplete }) {
               transformOrigin: "100px 100px",
               transform: `scale(${running ? bloom : 0.55})`,
               transition: "transform 3.8s ease-in-out, filter 1.2s ease",
-              filter: glowing ? "drop-shadow(0 0 16px rgba(246,223,168,0.9))" : "drop-shadow(0 0 4px rgba(212,176,122,0.25))",
+              filter: glowing ? "drop-shadow(0 0 16px color-mix(in srgb, var(--accent-ink) 100%, transparent))" : "drop-shadow(0 0 4px rgba(212,176,122,0.25))",
             }}
           >
             {[0, 60, 120, 180, 240, 300].map((deg) => (
@@ -100,7 +100,7 @@ function BreathingFlower({ onComplete }) {
               style={{
                 padding: "6px 14px", borderRadius: 999, fontSize: 12, cursor: "pointer",
                 border: duration === d.id ? "1px solid var(--accent)" : "1px solid var(--border)",
-                background: duration === d.id ? "rgba(212,176,122,0.15)" : "transparent",
+                background: duration === d.id ? "color-mix(in srgb, var(--accent-ink) 18%, transparent)" : "transparent",
                 color: duration === d.id ? "var(--text-h)" : "var(--muted)",
                 fontWeight: duration === d.id ? 700 : 500,
               }}
@@ -153,7 +153,7 @@ function BubblePop() {
             disabled={isPopped}
             style={{
               width: 40, height: 40, borderRadius: "50%", border: "none", cursor: isPopped ? "default" : "pointer",
-              background: isPopped ? "rgba(212,197,160,0.08)" : "radial-gradient(circle at 35% 30%, rgba(212,176,122,0.9), rgba(212,176,122,0.4))",
+              background: isPopped ? "color-mix(in srgb, var(--accent-ink) 10%, transparent)" : "radial-gradient(circle at 35% 30%, rgba(212,176,122,0.9), rgba(212,176,122,0.4))",
               transform: isPopped ? "scale(0.5)" : "scale(1)",
               transition: "transform 0.15s ease, background 0.15s ease",
             }}
@@ -374,7 +374,7 @@ function CatchLeaves() {
 
   return (
     <div style={{ textAlign: "center", padding: "20px 0" }}>
-      <div style={{ position: "relative", height: 240, borderRadius: 12, overflow: "hidden", background: "linear-gradient(180deg, rgba(212,176,122,0.05), rgba(212,176,122,0.14))" }}>
+      <div style={{ position: "relative", height: 240, borderRadius: 12, overflow: "hidden", background: "linear-gradient(180deg, color-mix(in srgb, var(--accent-ink) 6%, transparent), color-mix(in srgb, var(--accent-ink) 17%, transparent))" }}>
         {leaves.map((l) => (
           <span
             key={l.id}
@@ -383,7 +383,7 @@ function CatchLeaves() {
             style={{
               position: "absolute", left: `${l.x}%`, top: -30,
               fontSize: l.golden ? 30 : 26, cursor: "pointer",
-              filter: l.golden ? "drop-shadow(0 0 10px rgba(246,223,168,0.95))" : "none",
+              filter: l.golden ? "drop-shadow(0 0 10px color-mix(in srgb, var(--accent-ink) 100%, transparent))" : "none",
               "--ev-drift": `${l.drift}px`,
               animation: `emovra-leaf-fall ${l.duration}s linear forwards`,
             }}
@@ -398,7 +398,7 @@ function CatchLeaves() {
         </div>
         <div style={{
           position: "absolute", right: 10, top: 8, fontSize: 11, fontWeight: 700,
-          color: secondsLeft <= 5 && phase === "playing" ? "#f6dfa8" : "var(--text-h)",
+          color: secondsLeft <= 5 && phase === "playing" ? "var(--text-h)" : "var(--text-h)",
           opacity: 0.85, fontVariantNumeric: "tabular-nums",
         }}>
           {secondsLeft}s
@@ -406,8 +406,8 @@ function CatchLeaves() {
         {/* The level clock, draining left to right. No transition on the
             width: it is redrawn ten times a second already, and a CSS ease
             on top of that makes it lag visibly behind the number. */}
-        <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 3, background: "rgba(212,176,122,0.12)" }}>
-          <div style={{ width: `${levelPct}%`, height: "100%", background: "rgba(246,223,168,0.7)" }} />
+        <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 3, background: "color-mix(in srgb, var(--accent-ink) 14%, transparent)" }}>
+          <div style={{ width: `${levelPct}%`, height: "100%", background: "color-mix(in srgb, var(--accent-ink) 84%, transparent)" }} />
         </div>
 
         {/* Both overlays paint their own text colours rather than taking them
@@ -420,11 +420,11 @@ function CatchLeaves() {
             display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2,
             background: "rgba(8,9,14,0.78)", animation: "emovra-level-in 0.35s ease-out",
           }}>
-            <div style={{ fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: "rgba(255,255,255,0.55)" }}>
+            <div style={{ fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: "var(--muted)" }}>
               {t("relaxationGames.leavesLevelLabel")}
             </div>
-            <div style={{ fontSize: 54, fontWeight: 800, lineHeight: 1.1, color: "#f6dfa8" }}>{level}</div>
-            <div style={{ fontSize: 12, color: "rgba(255,255,255,0.6)", marginTop: 6 }}>
+            <div style={{ fontSize: 54, fontWeight: 800, lineHeight: 1.1, color: "var(--text-h)" }}>{level}</div>
+            <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>
               {t("relaxationGames.leavesLevelGoal", { seconds: LEVEL_DURATION_MS / 1000 })}
             </div>
           </div>
@@ -439,18 +439,18 @@ function CatchLeaves() {
             <div style={{ fontSize: 13, fontWeight: 700, color: "rgba(255,255,255,0.92)" }}>
               {t("relaxationGames.leavesMissed")}
             </div>
-            <div style={{ fontSize: 40, fontWeight: 800, lineHeight: 1.1, color: "#f6dfa8" }}>{score}</div>
-            <div style={{ fontSize: 12, color: "rgba(255,255,255,0.6)" }}>
+            <div style={{ fontSize: 40, fontWeight: 800, lineHeight: 1.1, color: "var(--text-h)" }}>{score}</div>
+            <div style={{ fontSize: 12, color: "var(--muted)" }}>
               {t("relaxationGames.leavesRunSummary", { count: caught, level })}
             </div>
             {newBest && (
-              <div style={{ fontSize: 12, fontWeight: 700, color: "#f6dfa8", marginTop: 2 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text-h)", marginTop: 2 }}>
                 {t("relaxationGames.leavesNewBest")}
               </div>
             )}
             {/* The hairline ring keeps the button's shape visible on the dark
                 scrim even if a custom theme's accent happens to be dark. */}
-            <button onClick={playAgain} style={{ marginTop: 12, padding: "8px 20px", borderRadius: 999, border: "none", background: "var(--accent)", color: "#000", fontWeight: 700, cursor: "pointer", boxShadow: "0 0 0 1px rgba(255,255,255,0.25)" }}>
+            <button onClick={playAgain} style={{ marginTop: 12, padding: "8px 20px", borderRadius: 999, border: "none", background: "var(--accent)", color: "#000", fontWeight: 700, cursor: "pointer", boxShadow: "0 0 0 1px color-mix(in srgb, var(--text) 25%, transparent)" }}>
               {t("relaxationGames.leavesPlayAgain")}
             </button>
           </div>
@@ -527,7 +527,7 @@ function ConnectStars() {
         {order.slice(1).map((idx, i) => {
           const a = STAR_POINTS[order[i]];
           const b = STAR_POINTS[idx];
-          return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="rgba(246,223,168,0.75)" strokeWidth="0.6" />;
+          return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--accent-ink)" strokeWidth="0.6" />;
         })}
         {STAR_POINTS.map((p, i) => {
           const lit = order.includes(i);
@@ -611,8 +611,8 @@ function TraceShape() {
   return (
     <div style={{ textAlign: "center", padding: "20px 0" }}>
       <svg ref={svgRef} viewBox="0 0 190 190" width="220" height="220" style={{ margin: "0 auto", display: "block", cursor: "pointer" }} onClick={() => setPlaying((p) => !p)}>
-        <path d={TRACE_PATH} fill="none" stroke="rgba(212,176,122,0.28)" strokeWidth="3" strokeLinecap="round" />
-        <circle r="5" fill="#f6dfa8" style={{ filter: "drop-shadow(0 0 6px rgba(246,223,168,0.9))" }}>
+        <path d={TRACE_PATH} fill="none" stroke="var(--accent-ink)" strokeWidth="3" strokeLinecap="round" />
+        <circle r="5" fill="var(--text-h)" style={{ filter: "drop-shadow(0 0 6px color-mix(in srgb, var(--accent-ink) 100%, transparent))" }}>
           <animateMotion
             dur={`${duration}s`}
             repeatCount="indefinite"
@@ -629,7 +629,7 @@ function TraceShape() {
             style={{
               padding: "6px 14px", borderRadius: 999, fontSize: 12, cursor: "pointer",
               border: duration === d ? "1px solid var(--accent)" : "1px solid var(--border)",
-              background: duration === d ? "rgba(212,176,122,0.15)" : "transparent",
+              background: duration === d ? "color-mix(in srgb, var(--accent-ink) 18%, transparent)" : "transparent",
               color: duration === d ? "var(--text-h)" : "var(--muted)",
               fontWeight: duration === d ? 700 : 500,
             }}
@@ -712,7 +712,7 @@ function MatchColors() {
               style={{
                 width: 52, height: 52, borderRadius: 10, cursor: matched.includes(card.id) ? "default" : "pointer",
                 border: "none",
-                background: isUp ? card.color : "rgba(212,176,122,0.18)",
+                background: isUp ? card.color : "var(--accent-ink)",
                 opacity: matched.includes(card.id) ? 0.55 : 1,
                 transition: "background 0.3s ease, transform 0.2s ease",
                 transform: isUp ? "scale(1)" : "scale(0.96)",
@@ -761,7 +761,7 @@ export default function RelaxationGames() {
             style={{
               padding: "8px 14px", borderRadius: 999, fontSize: 12, cursor: "pointer",
               border: active === g.id ? "1px solid var(--accent)" : "1px solid var(--border)",
-              background: active === g.id ? "rgba(212,176,122,0.15)" : "transparent",
+              background: active === g.id ? "color-mix(in srgb, var(--accent-ink) 18%, transparent)" : "transparent",
               color: active === g.id ? "var(--text-h)" : "var(--muted)",
               fontWeight: active === g.id ? 700 : 500,
             }}

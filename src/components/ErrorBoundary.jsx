@@ -28,7 +28,7 @@ export default class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ minHeight: "100vh", background: "#0a0a0c", color: "#e8dcc6", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, fontFamily: "system-ui" }}>
+        <div style={{ minHeight: "100vh", background: "var(--surface)", color: "var(--text)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, fontFamily: "system-ui" }}>
           <div style={{ maxWidth: 440, textAlign: "center" }}>
             <h2 style={{ margin: "0 0 8px" }}>{errT("errorBoundary.title")}</h2>
             <p style={{ opacity: 0.75, fontSize: 14, lineHeight: 1.6 }}>
@@ -36,12 +36,12 @@ export default class ErrorBoundary extends React.Component {
             </p>
             <button
               onClick={() => window.location.reload()}
-              style={{ padding: "10px 24px", borderRadius: 999, border: "none", background: "#d4b07a", color: "#000", fontWeight: 700, cursor: "pointer", marginTop: 16 }}
+              style={{ padding: "10px 24px", borderRadius: 999, border: "none", background: "var(--accent)", color: "#000", fontWeight: 700, cursor: "pointer", marginTop: 16 }}
             >
               {errT("errorBoundary.reload")}
             </button>
 
-            <div style={{ marginTop: 28, paddingTop: 20, borderTop: "0.5px solid rgba(212,197,160,0.2)" }}>
+            <div style={{ marginTop: 28, paddingTop: 20, borderTop: "0.5px solid color-mix(in srgb, var(--accent-ink) 24%, transparent)" }}>
               <p style={{ fontSize: 13, fontWeight: 600, margin: "0 0 6px" }}>
                 {errT("errorBoundary.crisisPrompt")}
               </p>
@@ -52,7 +52,7 @@ export default class ErrorBoundary extends React.Component {
 
             <button
               onClick={() => this.setState((s) => ({ showDetails: !s.showDetails }))}
-              style={{ marginTop: 20, background: "transparent", border: "none", color: "rgba(232,220,198,0.4)", fontSize: 11, cursor: "pointer", textDecoration: "underline" }}
+              style={{ marginTop: 20, background: "transparent", border: "none", color: "var(--muted)", fontSize: 11, cursor: "pointer", textDecoration: "underline" }}
             >
               {this.state.showDetails ? errT("errorBoundary.hideDetails") : errT("errorBoundary.showDetails")}
             </button>

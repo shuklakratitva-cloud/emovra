@@ -54,9 +54,9 @@ export default function ScheduledLetters() {
       <h2>✉️ {t("scheduledLetters.heading")}</h2>
       <p style={{ fontSize: 12, opacity: 0.6 }}>{t("scheduledLetters.subtitle")}</p>
 
-      <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={t("scheduledLetters.textareaPlaceholder")} rows={5} style={{ width: "100%", marginTop: 12, padding: 12, borderRadius: 10, border: "1px solid var(--border)", background: "#0f0f11", color: "var(--text)" }} />
+      <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={t("scheduledLetters.textareaPlaceholder")} rows={5} style={{ width: "100%", marginTop: 12, padding: 12, borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)" }} />
       <div style={{ display: "flex", gap: 8, marginTop: 10, alignItems: "center", flexWrap: "wrap" }}>
-        <input type="date" min={minDate} value={date} onChange={(e) => setDate(e.target.value)} style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid var(--border)", background: "#0f0f11", color: "var(--text)" }} />
+        <input type="date" min={minDate} value={date} onChange={(e) => setDate(e.target.value)} style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)" }} />
         <button onClick={schedule} disabled={loading} style={{ padding: "8px 18px", borderRadius: 999, border: "none", background: "var(--accent)", color: "#000", fontWeight: 700, cursor: "pointer" }}>
           {loading ? t("scheduledLetters.scheduling") : t("scheduledLetters.scheduleIt")}
         </button>

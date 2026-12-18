@@ -48,7 +48,7 @@ export default function SocialSkills() {
           <div key={i} style={{
             alignSelf: m.role === "user" ? "flex-end" : "flex-start",
             maxWidth: "85%", padding: "10px 14px", borderRadius: 14,
-            background: m.role === "user" ? "var(--accent)" : "rgba(212,176,122,0.08)",
+            background: m.role === "user" ? "var(--accent)" : "color-mix(in srgb, var(--accent-ink) 10%, transparent)",
             color: m.role === "user" ? "#000" : "var(--text)",
             border: m.role === "user" ? "none" : "1px solid var(--border)",
             fontSize: 13, lineHeight: 1.5,
@@ -66,7 +66,7 @@ export default function SocialSkills() {
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && send()}
           placeholder={t("socialSkills.inputPlaceholder")}
-          style={{ flex: 1, padding: "10px 14px", borderRadius: 999, border: "1px solid var(--border)", background: "#0f0f11", color: "var(--text)" }}
+          style={{ flex: 1, padding: "10px 14px", borderRadius: 999, border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)" }}
         />
         <button onClick={send} disabled={loading} style={{ padding: "10px 20px", borderRadius: 999, border: "none", background: "var(--accent)", color: "#000", fontWeight: 700, cursor: "pointer" }}>
           {t("socialSkills.send")}

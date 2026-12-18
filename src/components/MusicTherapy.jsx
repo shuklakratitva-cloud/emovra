@@ -316,8 +316,8 @@ function VisualFrame({ label, children }) {
             position: "absolute", right: 10, top: 18, zIndex: 2,
             display: "flex", alignItems: "center", gap: 6,
             padding: "6px 12px", borderRadius: 999, fontSize: 11, fontWeight: 600,
-            cursor: "pointer", color: "#f6dfa8",
-            background: "rgba(8,9,14,0.55)", border: "1px solid rgba(246,223,168,0.35)",
+            cursor: "pointer", color: "var(--text-h)",
+            background: "rgba(8,9,14,0.55)", border: "1px solid color-mix(in srgb, var(--accent-ink) 42%, transparent)",
             backdropFilter: "blur(2px)",
           }}
         >
@@ -335,7 +335,7 @@ function VisualFrame({ label, children }) {
     <div
       style={{
         position: "fixed", inset: 0, zIndex: 9999,
-        background: "var(--bg, #0a0a0c)",
+        background: "var(--bg, var(--surface))",
         display: "flex", flexDirection: "column", padding: "14px 14px 10px",
       }}
     >
@@ -346,8 +346,8 @@ function VisualFrame({ label, children }) {
           onClick={() => setExpanded(false)}
           style={{
             padding: "7px 16px", borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: "pointer",
-            color: "#f6dfa8", background: "rgba(246,223,168,0.10)",
-            border: "1px solid rgba(246,223,168,0.35)",
+            color: "var(--text-h)", background: "color-mix(in srgb, var(--accent-ink) 12%, transparent)",
+            border: "1px solid color-mix(in srgb, var(--accent-ink) 42%, transparent)",
           }}
         >
           ✕ {t("musicTherapy.closeFullScreen")}
@@ -498,7 +498,7 @@ function VirtualAquarium({ big }) {
               width: (5 + (i % 2) * 3) * K,
               height: (5 + (i % 2) * 3) * K,
               borderRadius: "50%",
-              background: "rgba(255,255,255,0.35)",
+              background: "color-mix(in srgb, var(--text) 35%, transparent)",
               animation: `emovra-bubble ${5 + i}s linear infinite`,
               animationDelay: `${i * 1.2}s`,
             }}
@@ -514,8 +514,8 @@ function VirtualAquarium({ big }) {
           >
             <path d="M10 9 L1 3 L1 15 Z" fill={color} opacity="0.85" />
             <ellipse cx="20" cy="9" rx="10" ry="5.5" fill={color} />
-            <ellipse cx="17" cy="6" rx="3" ry="1.4" fill="rgba(255,255,255,0.3)" />
-            <circle cx="25" cy="7.5" r="1.3" fill="#0a0a0c" />
+            <ellipse cx="17" cy="6" rx="3" ry="1.4" fill="var(--muted)" />
+            <circle cx="25" cy="7.5" r="1.3" fill="var(--on-accent)" />
           </svg>
         ))}
         {taps.map((b) => (
@@ -524,7 +524,7 @@ function VirtualAquarium({ big }) {
             style={{
               position: "absolute", left: `${b.x}%`, top: `${b.y}%`,
               width: 6 * K, height: 6 * K, marginLeft: -3 * K, marginTop: -3 * K,
-              borderRadius: "50%", background: "rgba(255,255,255,0.6)",
+              borderRadius: "50%", background: "color-mix(in srgb, var(--text) 60%, transparent)",
               animation: "emovra-bubble-burst 1.4s ease-out forwards", animationDelay: `${b.delay}s`,
             }}
           />
@@ -603,13 +603,13 @@ function VirtualRainWindow({ big }) {
             style={{
               position: "absolute", left: `${w.x}%`, top: `${w.y}%`,
               width: 54 * K, height: 54 * K, marginLeft: -27 * K, marginTop: -27 * K,
-              borderRadius: "50%", background: "radial-gradient(circle, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 70%)",
+              borderRadius: "50%", background: "radial-gradient(circle, color-mix(in srgb, var(--text) 24%, transparent) 0%, color-mix(in srgb, var(--text) 4%, transparent) 70%)",
               animation: "emovra-wipe-fade 3s ease-out forwards",
             }}
           />
         ))}
-        <div style={{ position: "absolute", left: "50%", top: 0, bottom: 0, width: 1, background: "rgba(212,197,160,0.15)" }} />
-        <div style={{ position: "absolute", top: "50%", left: 0, right: 0, height: 1, background: "rgba(212,197,160,0.15)" }} />
+        <div style={{ position: "absolute", left: "50%", top: 0, bottom: 0, width: 1, background: "color-mix(in srgb, var(--accent-ink) 18%, transparent)" }} />
+        <div style={{ position: "absolute", top: "50%", left: 0, right: 0, height: 1, background: "color-mix(in srgb, var(--accent-ink) 18%, transparent)" }} />
       </div>
       <style>{`
         @keyframes emovra-rain-fall { 0% { transform: translateY(0); opacity: 0.9; } 100% { transform: translateY(var(--ev-fall, 170px)); opacity: 0.2; } }
@@ -769,8 +769,8 @@ function VirtualYourVideo({ big }) {
   const frame = {
     position: "relative", height: big ? "100%" : PANEL_H, flex: big ? 1 : "none",
     borderRadius: big ? 16 : 12, overflow: "hidden",
-    background: "linear-gradient(180deg, rgba(212,176,122,0.06), rgba(212,176,122,0.14))",
-    border: "1px dashed rgba(212,197,160,0.3)",
+    background: "linear-gradient(180deg, color-mix(in srgb, var(--accent-ink) 7%, transparent), color-mix(in srgb, var(--accent-ink) 17%, transparent))",
+    border: "1px dashed color-mix(in srgb, var(--accent-ink) 36%, transparent)",
     display: "flex", alignItems: "center", justifyContent: "center",
   };
 
@@ -822,7 +822,7 @@ function VirtualYourVideo({ big }) {
           style={{
             padding: "7px 16px", borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: "pointer",
             background: "var(--accent)", color: "#000", border: "none",
-            boxShadow: "0 0 0 1px rgba(255,255,255,0.2)",
+            boxShadow: "0 0 0 1px color-mix(in srgb, var(--text) 20%, transparent)",
           }}
         >
           {media ? t("musicTherapy.replaceVideo") : t("musicTherapy.chooseVideo")}
@@ -887,8 +887,8 @@ export default function MusicTherapy() {
               onClick={() => (ambient.playing && ambient.kind === s.k ? ambient.stop() : ambient.start(s.k))}
               style={{
                 padding: "8px 16px", borderRadius: 999, cursor: "pointer", fontSize: 13,
-                border: ambient.playing && ambient.kind === s.k ? "2px solid #d4b07a" : "1px solid var(--border)",
-                background: ambient.playing && ambient.kind === s.k ? "rgba(212,176,122,0.15)" : "transparent",
+                border: ambient.playing && ambient.kind === s.k ? "2px solid var(--accent)" : "1px solid var(--border)",
+                background: ambient.playing && ambient.kind === s.k ? "color-mix(in srgb, var(--accent-ink) 18%, transparent)" : "transparent",
                 color: "var(--text)",
               }}
             >
@@ -907,8 +907,8 @@ export default function MusicTherapy() {
               onClick={() => setVisual(visual === v.k ? null : v.k)}
               style={{
                 padding: "8px 16px", borderRadius: 999, cursor: "pointer", fontSize: 13,
-                border: visual === v.k ? "2px solid #d4b07a" : "1px solid var(--border)",
-                background: visual === v.k ? "rgba(212,176,122,0.15)" : "transparent",
+                border: visual === v.k ? "2px solid var(--accent)" : "1px solid var(--border)",
+                background: visual === v.k ? "color-mix(in srgb, var(--accent-ink) 18%, transparent)" : "transparent",
                 color: "var(--text)",
               }}
             >
@@ -947,8 +947,8 @@ export default function MusicTherapy() {
                 style={{
                   display: "flex", alignItems: "center", gap: 6,
                   padding: "8px 16px", borderRadius: 999, fontSize: 12, cursor: "pointer",
-                  border: isPlayingThis ? "2px solid #d4b07a" : "1px solid var(--border)",
-                  background: isPlayingThis ? "rgba(212,176,122,0.15)" : "transparent",
+                  border: isPlayingThis ? "2px solid var(--accent)" : "1px solid var(--border)",
+                  background: isPlayingThis ? "color-mix(in srgb, var(--accent-ink) 18%, transparent)" : "transparent",
                   color: "var(--text)",
                 }}
               >

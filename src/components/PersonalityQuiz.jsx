@@ -72,7 +72,7 @@ export default function PersonalityQuiz() {
       {result ? (
         <div style={{ textAlign: "center", marginTop: 20 }}>
           <div style={{ fontSize: 44 }}>{result.emoji}</div>
-          <div style={{ fontSize: 20, fontWeight: 700, color: "#d4c5a0", marginTop: 8 }}>{resultLabel}</div>
+          <div style={{ fontSize: 20, fontWeight: 700, color: "var(--text-h)", marginTop: 8 }}>{resultLabel}</div>
           <p style={{ fontSize: 13, marginTop: 8, maxWidth: 420, margin: "8px auto", lineHeight: 1.5 }}>{resultDescription}</p>
           <button onClick={retake} style={{ marginTop: 14, background: "transparent", border: "1px solid var(--border)", color: "var(--text)", padding: "8px 18px", borderRadius: 999, cursor: "pointer", fontSize: 12 }}>{t("personalityQuiz.retakeQuiz")}</button>
         </div>
@@ -80,7 +80,7 @@ export default function PersonalityQuiz() {
         loadError ? (
           <div style={{ marginTop: 12 }}>
             <p style={{ fontSize: 13, opacity: 0.75, margin: 0 }}>{t("personalityQuiz.loadFailed")}</p>
-            <button onClick={() => setReloadKey((k) => k + 1)} style={{ marginTop: 10, background: "#d4b07a", color: "#000", border: "none", padding: "8px 18px", borderRadius: 999, fontWeight: 700, cursor: "pointer", fontSize: 12 }}>{t("personalityQuiz.retry")}</button>
+            <button onClick={() => setReloadKey((k) => k + 1)} style={{ marginTop: 10, background: "var(--accent)", color: "#000", border: "none", padding: "8px 18px", borderRadius: 999, fontWeight: 700, cursor: "pointer", fontSize: 12 }}>{t("personalityQuiz.retry")}</button>
           </div>
         ) : (
           <p style={{ fontSize: 13, opacity: 0.6, marginTop: 12 }}>{t("personalityQuiz.loading")}</p>
@@ -92,7 +92,7 @@ export default function PersonalityQuiz() {
               <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>{isHi && q.text_hi ? q.text_hi : q.text}</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {q.options.map((o) => (
-                  <label key={o.key} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, cursor: "pointer", padding: "8px 10px", borderRadius: 8, border: answers[q.id] === o.key ? "1px solid #d4b07a" : "1px solid var(--border)", background: answers[q.id] === o.key ? "rgba(212,176,122,0.1)" : "transparent" }}>
+                  <label key={o.key} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, cursor: "pointer", padding: "8px 10px", borderRadius: 8, border: answers[q.id] === o.key ? "1px solid var(--accent)" : "1px solid var(--border)", background: answers[q.id] === o.key ? "color-mix(in srgb, var(--accent-ink) 12%, transparent)" : "transparent" }}>
                     <input type="radio" name={q.id} checked={answers[q.id] === o.key} onChange={() => setAnswers((a) => ({ ...a, [q.id]: o.key }))} />
                     {isHi && o.label_hi ? o.label_hi : o.label}
                   </label>
@@ -100,7 +100,7 @@ export default function PersonalityQuiz() {
               </div>
             </div>
           ))}
-          <button onClick={submit} disabled={loading || Object.keys(answers).length < quiz.questions.length} style={{ background: "#d4b07a", color: "#000", border: "none", padding: "10px 20px", borderRadius: 10, fontWeight: 700, cursor: "pointer", opacity: Object.keys(answers).length < quiz.questions.length ? 0.5 : 1 }}>
+          <button onClick={submit} disabled={loading || Object.keys(answers).length < quiz.questions.length} style={{ background: "var(--accent)", color: "#000", border: "none", padding: "10px 20px", borderRadius: 10, fontWeight: 700, cursor: "pointer", opacity: Object.keys(answers).length < quiz.questions.length ? 0.5 : 1 }}>
             {loading ? t("personalityQuiz.scoring") : t("personalityQuiz.seeMyResult")}
           </button>
           {submitError && <p style={{ fontSize: 12, color: "#c0392b", marginTop: 10 }}>{t("personalityQuiz.submitFailed")}</p>}

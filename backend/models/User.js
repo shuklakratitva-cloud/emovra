@@ -27,7 +27,7 @@ const userSchema = new mongoose.Schema({
   lastMoodCheckinDate: { type: String, default: "" }, // NEW: for verifying the "log your mood" challenge
   lastGroundingDate: { type: String, default: "" }, // NEW: for verifying the "try a grounding exercise" challenge
 
-  themePreference: { type: String, default: "classic-black-gold" },
+  themePreference: { type: String, default: "emovra-garden" },
   customTheme: {
     bg: { type: String, default: "" },
     card: { type: String, default: "" },

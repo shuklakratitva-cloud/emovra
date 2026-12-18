@@ -1,19 +1,57 @@
 import { API_BASE as API } from "../config/api.js";
 const DEFAULT_THEME = {
-  id: "classic-black-gold",
-  bg: "#0a0a0c",
-  card: "rgba(18,18,20,0.95)",
-  accent: "#d4b07a",
-  text: "#e8dcc6",
+  id: "emovra-garden",
+  bg: "#F6F3E1",
+  card: "#FFFFFF",
+  accent: "#F2B48C",
+  text: "#2F3A2C",
+  accentInk: "#4F6B45",
 };
+
+// Rough brightness of a colour string ("#rrggbb", "#rgb" or "rgb(a)(...)"),
+// 0-255. Used to tell light themes from dark ones.
+function brightness(color) {
+  try {
+    let r, g, b;
+    const c = String(color).trim();
+    if (c.startsWith("#")) {
+      const h = c.length === 4 ? c.slice(1).split("").map((x) => x + x).join("") : c.slice(1, 7);
+      r = parseInt(h.slice(0, 2), 16); g = parseInt(h.slice(2, 4), 16); b = parseInt(h.slice(4, 6), 16);
+    } else {
+      [r, g, b] = (c.match(/[\d.]+/g) || []).map(Number);
+    }
+    return (r * 299 + g * 587 + b * 114) / 1000;
+  } catch {
+    return 0;
+  }
+}
+
 export function applyThemeVars(theme) {
   const t = theme || DEFAULT_THEME;
   const root = document.documentElement;
+  const light = brightness(t.bg) > 150;
+  const accentIsLight = brightness(t.accent) > 140;
+  root.dataset.themeTone = light ? "light" : "dark";
   root.style.setProperty("--bg", t.bg);
   root.style.setProperty("--card-bg", t.card);
   root.style.setProperty("--accent", t.accent);
   root.style.setProperty("--text", t.text);
-  root.style.setProperty("--text-h", t.accent); 
+  // On a light page a pale accent (peach, gold) is too faint for text, so text
+  // and lines that used to be gold use a darker "ink" instead.
+  const accentInk = t.accentInk || (light && accentIsLight ? t.text : t.accent);
+  root.style.setProperty("--accent-ink", accentInk);
+  root.style.setProperty("--text-h", accentInk);
+  root.style.setProperty("--on-accent", accentIsLight ? "#1d1d1b" : "#ffffff");
+  root.style.setProperty("--muted", `color-mix(in srgb, ${t.text} ${light ? 78 : 62}%, transparent)`);
+  root.style.setProperty("--border", `color-mix(in srgb, ${t.text} ${light ? 15 : 18}%, transparent)`);
+  root.style.setProperty("--surface", `color-mix(in srgb, ${t.text} ${light ? 3 : 6}%, ${t.card})`);
+  root.style.setProperty("--risk-green", light ? "#2F7D3C" : "#4ade80");
+  root.style.setProperty("--risk-orange", light ? "#A3500B" : "#fb923c");
+  root.style.setProperty("--risk-red", light ? "#B42318" : "#f87171");
+  root.style.setProperty("--hc-text", light ? "#000000" : "#ffffff");
+  root.style.setProperty("--hc-text-h", light ? "#1F2D1B" : "#ffe9b3");
+  root.style.setProperty("--hc-border", light ? "rgba(0,0,0,0.5)" : "rgba(255,255,255,0.45)");
+  root.style.setProperty("--hc-muted", light ? "#1a1a1a" : "#e5e5e5");
   // When a device-local background VIDEO is playing, BackgroundVideo owns
   // the body background and has made it transparent so the video shows
   // through. Repainting it here - which happens on every theme change -

@@ -84,7 +84,7 @@ export default function MoodHistory() {
   ];
 
   const statCard = {
-    flex: 1, minWidth: 140, background: "rgba(212,197,160,0.08)",
+    flex: 1, minWidth: 140, background: "color-mix(in srgb, var(--accent-ink) 10%, transparent)",
     border: "1px solid var(--border)", borderRadius: 12, padding: 14, textAlign: "center",
   };
 
@@ -118,8 +118,8 @@ export default function MoodHistory() {
                 return (
                   <div key={emotion} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
                     <span style={{ fontSize: 12, width: 90, textTransform: "capitalize" }}>{emotion}</span>
-                    <div style={{ flex: 1, height: 10, background: "rgba(255,255,255,0.06)", borderRadius: 6, overflow: "hidden" }}>
-                      <div style={{ width: `${(count / max) * 100}%`, height: "100%", background: "#d4b07a" }} />
+                    <div style={{ flex: 1, height: 10, background: "color-mix(in srgb, var(--text) 6%, transparent)", borderRadius: 6, overflow: "hidden" }}>
+                      <div style={{ width: `${(count / max) * 100}%`, height: "100%", background: "var(--accent)" }} />
                     </div>
                     <span style={{ fontSize: 11, opacity: 0.6, width: 20 }}>{count}</span>
                   </div>

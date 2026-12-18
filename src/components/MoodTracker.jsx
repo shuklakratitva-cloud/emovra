@@ -31,7 +31,7 @@ function moodLabel(t, label) {
 const MOODS = [
   { label: "Happy", sticker: "/stickers/happy.png", color: "#4ade80" },
   { label: "Calm", sticker: "/stickers/calm.png", color: "#60a5fa" },
-  { label: "Neutral", sticker: "/stickers/neutral.png", color: "#d4c5a0" },
+  { label: "Neutral", sticker: "/stickers/neutral.png", color: "var(--text-h)" },
   { label: "Sad", sticker: "/stickers/sad.png", color: "#818cf8" },
   { label: "Anxious", sticker: "/stickers/anxious.png", color: "#fb923c" },
   { label: "Angry", sticker: "/stickers/angry.png", color: "#f87171" },
@@ -76,7 +76,7 @@ function MoodGraph({ moodStats, moodHistory }) {
   const rows = MOOD_ORDER.filter((m) => moodStats[m]).map((m) => ({
     label: m,
     count: moodStats[m],
-    color: MOODS.find((x) => x.label === m)?.color || "#d4c5a0",
+    color: MOODS.find((x) => x.label === m)?.color || "var(--text-h)",
   }));
 
   const height = Math.max(1, rows.length) * (barHeight + gap);

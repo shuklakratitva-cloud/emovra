@@ -35,7 +35,7 @@ export default function SleepAssistant() {
           <select value={quality} onChange={(e) => setQuality(Number(e.target.value))} style={{ padding: 8, borderRadius: 8, border: "1px solid var(--border)", background: "transparent", color: "var(--text)" }}>
             {[1,2,3,4,5].map((q) => <option key={q} value={q}>{"⭐".repeat(q)}</option>)}
           </select>
-          <button onClick={saveLog} style={{ background: "#d4b07a", color: "#000", border: "none", padding: "8px 18px", borderRadius: 10, fontWeight: 700, cursor: "pointer" }}>
+          <button onClick={saveLog} style={{ background: "var(--accent)", color: "#000", border: "none", padding: "8px 18px", borderRadius: 10, fontWeight: 700, cursor: "pointer" }}>
             {saved ? t("sleepAssistant.saved") : t("sleepAssistant.save")}
           </button>
         </div>
