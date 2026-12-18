@@ -1,4 +1,5 @@
 import { useState, useEffect, lazy, Suspense } from "react";
+import { getAppLook } from "../utils/appLook.js";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 import LanguageToggle from "../components/LanguageToggle.jsx";
@@ -112,6 +113,9 @@ export default function MindGuardApp() {
   const [pendingSaves, setPendingSaves] = useState(() => pendingCount());
   const [loading, setLoading] = useState(false);
   const [tab, setTab] = useState("checkin");
+  // Look of the app shell only (background, tabs, main card), chosen in
+  // Settings. The tools inside each tab are the same in every look.
+  const [look] = useState(getAppLook);
   const [history, setHistory] = useState(() => {
     try {
       const s = localStorage.getItem("emovra_history");
@@ -998,7 +1002,7 @@ export default function MindGuardApp() {
       `}</style>
 
       <div
-        className="mg-board"
+        className={`mg-board mg-look-${look}`}
         style={{
           minHeight: "100vh",
           background: "var(--bg)",
@@ -1009,7 +1013,7 @@ export default function MindGuardApp() {
           color: "var(--text)",
         }}
       >
-        <div
+        <div className="mg-header"
           style={{
             position: "sticky",
             top: 0,
@@ -1107,6 +1111,7 @@ export default function MindGuardApp() {
           </div>
 
           <div
+            className="mg-tabs"
             style={{
               maxWidth: 900,
               margin: "0 auto",
@@ -1136,7 +1141,7 @@ export default function MindGuardApp() {
                 }}
               >
                 <img src={ST(TAB_ICON[tb.id])} alt="" aria-hidden="true" style={{ width: 20, height: 20, objectFit: "contain", marginRight: 6, verticalAlign: "-5px", filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.15))" }} />
-                {t(tb.labelKey)}
+                <span className="mg-tab-label">{t(tb.labelKey)}</span>
               </button>
             ))}
           </div>
@@ -1152,10 +1157,49 @@ export default function MindGuardApp() {
           .mg-tab-pill:hover{transform:rotate(-2deg) translateY(-1px)}
           @media (max-width:1100px){.mg-side-stickers{display:none}.mg-strip-stickers{display:flex;justify-content:center;gap:14px;margin:-4px 0 14px}}
           @media (prefers-reduced-motion:reduce){.mg-float{animation:none}.mg-tab-pill{transition:none}}
+          .mg-look-basic .mg-main{}
+
+          /* ---------- Journal: an open diary ---------- */
+          html:not([data-bg-image="1"]) .mg-board.mg-look-journal{background-color:#4F6B45!important;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.2px)!important;background-size:18px 18px!important}
+          .mg-look-journal .mg-tabs{gap:4px!important;align-items:flex-end;max-width:752px!important}
+          .mg-look-journal .mg-tab-pill{border-radius:14px 14px 0 0!important;border:none!important;box-shadow:none!important;transform:none!important;padding:10px 14px 14px!important;color:#2F3A2C!important;opacity:.82}
+          .mg-look-journal .mg-tab-pill:nth-child(1){background:#F2B48C!important}.mg-look-journal .mg-tab-pill:nth-child(2){background:#B5C0A2!important}.mg-look-journal .mg-tab-pill:nth-child(3){background:#E7CFB8!important}.mg-look-journal .mg-tab-pill:nth-child(4){background:#CCCEB0!important}.mg-look-journal .mg-tab-pill:nth-child(5){background:#E9E4BF!important}
+          .mg-look-journal .mg-tab-pill[style*="rotate(-1.5deg)"]{opacity:1;padding-top:14px!important;font-weight:800!important}
+          .mg-look-journal .mg-main{background:#FFFDF6;border-radius:4px 18px 18px 18px;padding:46px 26px 30px 58px!important;box-shadow:0 26px 50px rgba(0,0,0,.35);background-image:linear-gradient(90deg,transparent 40px,#f2b8b0 40px,#f2b8b0 42px,transparent 42px),repeating-linear-gradient(#FFFDF6 0 35px,#e3e8ef 35px 36px);color:#2F3A2C;--text:#2F3A2C;--text-h:#2F3A2C;--muted:#6b7363}
+          .mg-look-journal .mg-main h1,.mg-look-journal .mg-main h2,.mg-look-journal .mg-main h3{font-family:'Instrument Serif',Georgia,serif!important;font-style:italic;font-weight:400!important;letter-spacing:0}
+          .mg-look-journal .mg-main textarea{background:transparent!important}
+          .mg-look-journal .mg-side-stickers{inset:-10px -40px}
+
+          /* ---------- Cozy: big friendly cards ---------- */
+          html:not([data-bg-image="1"]) .mg-board.mg-look-cozy{background-color:#E9E4BF!important;background-image:none!important}
+          .mg-look-cozy .mg-tab-pill{border-radius:18px!important;padding:10px 16px 10px 12px!important;font-size:13px!important;background:#FFFDF6!important;border:none!important;box-shadow:0 3px 0 #B5C0A2!important;transform:none!important}
+          .mg-look-cozy .mg-tab-pill[style*="rotate(-1.5deg)"]{background:#4F6B45!important;color:#FFFDF6!important;box-shadow:0 3px 0 #2F3A2C!important}
+          .mg-look-cozy .mg-main{background:#fff;border-radius:34px;padding:30px 26px!important;box-shadow:0 10px 0 #B5C0A2;--card-bg:#FFFDF6}
+          .mg-look-cozy .mg-main h1,.mg-look-cozy .mg-main h2,.mg-look-cozy .mg-main h3{font-family:'Instrument Serif',Georgia,serif!important;font-weight:400!important;font-size:1.45em}
+          .mg-look-cozy .mg-main button{border-radius:999px}
+          @media (max-width:700px){
+            .mg-look-cozy .mg-header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+            .mg-look-cozy .mg-tabs{position:fixed;left:10px;right:10px;bottom:10px;z-index:50;max-width:none!important;margin:0!important;padding:8px!important;background:#4F6B45;border-radius:24px;flex-wrap:nowrap!important;justify-content:space-around;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+            .mg-look-cozy .mg-tab-pill{flex-direction:column;display:flex!important;align-items:center;gap:2px;padding:6px 4px!important;font-size:10px!important;background:transparent!important;color:#E9E4BF!important;box-shadow:none!important;min-width:0;flex:1}
+            .mg-look-cozy .mg-tab-pill img{margin:0!important;width:24px!important;height:24px!important}
+            .mg-look-cozy .mg-tab-pill[style*="rotate(-1.5deg)"]{background:#E9E4BF!important;color:#2F3A2C!important}
+            .mg-look-cozy .mg-tab-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+            .mg-look-cozy .mg-main{margin-bottom:110px!important;border-radius:28px;padding:22px 16px!important}
+          }
+
+          /* ---------- Pinboard: notes on a corkboard ---------- */
+          html:not([data-bg-image="1"]) .mg-board.mg-look-pinboard{background-color:#C9A77C!important;background-image:radial-gradient(rgba(90,60,30,.25) 1px,transparent 1.5px),radial-gradient(rgba(255,240,210,.25) 1px,transparent 1.5px)!important;background-size:9px 9px,13px 13px!important;background-position:0 0,4px 6px!important}
+          .mg-look-pinboard .mg-tab-pill{border-radius:2px!important;border:none!important;background:#FFFDF6!important;color:#2F3A2C!important;box-shadow:2px 3px 0 rgba(0,0,0,.18)!important;transform:rotate(-1.5deg)!important}
+          .mg-look-pinboard .mg-tab-pill:nth-child(even){transform:rotate(1.6deg)!important}
+          .mg-look-pinboard .mg-tab-pill[style*="rotate(-1.5deg)"]{background:#F2B48C!important;transform:rotate(-3deg) translateY(-3px)!important}
+          .mg-look-pinboard .mg-main{isolation:isolate;padding:40px 28px 30px!important;color:#2F3A2C;--text:#2F3A2C;--text-h:#2F3A2C;--muted:#6b7363}
+          .mg-look-pinboard .mg-main::before{content:"";position:absolute;inset:0 16px;background:#FFFDF6;box-shadow:4px 10px 20px rgba(0,0,0,.28);transform:rotate(-.6deg);z-index:-1}
+          .mg-look-pinboard .mg-main h1,.mg-look-pinboard .mg-main h2,.mg-look-pinboard .mg-main h3{font-family:'Instrument Serif',Georgia,serif!important;font-style:italic;font-weight:400!important}
+          @media (max-width:700px){.mg-look-journal .mg-main{padding:40px 14px 24px 34px!important;background-image:linear-gradient(90deg,transparent 22px,#f2b8b0 22px,#f2b8b0 24px,transparent 24px),repeating-linear-gradient(#FFFDF6 0 35px,#e3e8ef 35px 36px)}.mg-look-journal .mg-tab-pill{padding:8px 8px 12px!important;font-size:11px!important}.mg-look-pinboard .mg-main{padding:34px 16px 24px!important}}
         `}</style>
-        <main id="main-content" style={{ maxWidth: 720, margin: "26px auto 18px", padding: "0 16px", position: "relative" }}>
+        <main id="main-content" className="mg-main" style={{ maxWidth: 720, margin: "26px auto 18px", padding: "0 16px", position: "relative" }}>
           <TabStickers tab={tab} />
-          <img src={ST(TAB_PIN[tab])} alt="" aria-hidden="true" style={{ position: "absolute", top: -20, right: 30, width: 34, transform: "rotate(-12deg)", filter: "drop-shadow(0 4px 4px rgba(47,58,44,0.3))", zIndex: 5, pointerEvents: "none" }} />
+          <img className="mg-pin" src={ST(TAB_PIN[tab])} alt="" aria-hidden="true" style={{ position: "absolute", top: -20, right: 30, width: 34, transform: "rotate(-12deg)", filter: "drop-shadow(0 4px 4px rgba(47,58,44,0.3))", zIndex: 5, pointerEvents: "none" }} />
           {tab === "checkin" && (
             <>
               {/* Day-after check-back for a RED disclosure. Renders nothing

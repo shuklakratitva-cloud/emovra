@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { applyThemeVars } from "../utils/applyTheme.js";
+import { LOOKS, getAppLook, setAppLook } from "../utils/appLook.js";
 import HSLColorPicker from "./HSLColorPicker.jsx";
 import { extractThemeFromImage } from "../utils/extractColors.js";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
@@ -17,6 +18,7 @@ function authHeaders() {
 
 export default function ThemeAvatarSettings({ onProfileUpdate }) {
   const { t } = useLanguage();
+  const [look, setLook] = useState(getAppLook);
   const [options, setOptions] = useState(null);
   const [current, setCurrent] = useState(null);
   const [saved, setSaved] = useState(false);
@@ -774,6 +776,43 @@ export default function ThemeAvatarSettings({ onProfileUpdate }) {
                 }}
               />
               <span style={{ fontSize: 12, color: "var(--text)" }}>{th.name}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ marginTop: 20 }}>
+        <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
+          ✨ App look
+        </div>
+        <p style={{ fontSize: 11, opacity: 0.6, margin: "0 0 10px" }}>
+          Changes how the main app looks. Everything inside works the same. Saved on this device.
+        </p>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(130px, 1fr))", gap: 10 }}>
+          {LOOKS.map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              onClick={() => { setAppLook(l.id); setLook(l.id); }}
+              aria-pressed={look === l.id}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: 4,
+                padding: "12px 10px",
+                borderRadius: 14,
+                cursor: "pointer",
+                border: "none",
+                outline: look === l.id ? "2px solid var(--text-h)" : "1px dashed color-mix(in srgb, var(--text) 30%, transparent)",
+                outlineOffset: -1,
+                background: look === l.id ? "color-mix(in srgb, var(--accent) 30%, transparent)" : "transparent",
+                color: "var(--text)",
+              }}
+            >
+              <img src={`/stickers/mix/${l.icon}.webp`} alt="" aria-hidden="true" style={{ width: 36, height: 36, objectFit: "contain" }} />
+              <span style={{ fontSize: 13, fontWeight: 700 }}>{l.label}</span>
+              <span style={{ fontSize: 11, opacity: 0.65 }}>{l.hint}</span>
             </button>
           ))}
         </div>
