@@ -22,30 +22,28 @@ const C = {
   line: "rgba(47,58,44,0.12)",
 };
 
-// Hand-drawn people from Open Peeps by Pablo Stanley (CC0, free for any use),
-// coloured in the Emovra palette. Files live in /public/stickers/peeps.
+// 3D stickers from Microsoft's Fluent Emoji (MIT licence, see
+// /public/stickers/emoji/LICENSE-fluent-emoji.txt). Files live in /public/stickers/emoji.
+const E = (name) => `/stickers/emoji/${name}.webp`;
+
 const HERO_STICKERS = [
-  { src: "/stickers/peeps/raise-hand.svg", bg: C.sage,      left: "30%", top: "2%",  w: "40%", rot: -4, delay: "0s"   },
-  { src: "/stickers/peeps/happy.svg",      bg: C.peach,     left: "0%",  top: "22%", w: "33%", rot: -10, delay: ".7s" },
-  { src: "/stickers/peeps/calm.svg",       bg: C.moss,      left: "68%", top: "18%", w: "32%", rot: 9,  delay: "1.3s" },
-  { src: "/stickers/peeps/anxious.svg",    bg: C.pistachio, left: "8%",  top: "60%", w: "30%", rot: 7,  delay: ".4s"  },
-  { src: "/stickers/peeps/tired.svg",      bg: C.peach,     left: "62%", top: "60%", w: "30%", rot: -7, delay: "1s"   },
+  { name: "raised-hand", left: "36%", top: "16%", w: "30%", rot: -8,  delay: "0s"   },
+  { name: "happy",       left: "6%",  top: "10%", w: "22%", rot: -10, delay: ".7s"  },
+  { name: "hug",         left: "72%", top: "6%",  w: "22%", rot: 9,   delay: "1.3s" },
+  { name: "seedling",    left: "10%", top: "56%", w: "20%", rot: 6,   delay: ".4s"  },
+  { name: "heart",       left: "70%", top: "52%", w: "20%", rot: -7,  delay: "1s"   },
+  { name: "calm",        left: "42%", top: "64%", w: "17%", rot: 5,   delay: "1.6s" },
+  { name: "sun",         left: "84%", top: "34%", w: "13%", rot: 0,   delay: ".2s"  },
+  { name: "sparkles",    left: "2%",  top: "38%", w: "12%", rot: 0,   delay: "1.1s" },
 ];
 
-function Sparkle({ style, color = C.peachBright }) {
-  return (
-    <svg viewBox="0 0 40 40" aria-hidden="true" style={{ position: "absolute", ...style }}>
-      <path d="M20 4 C21 14 26 19 36 20 C26 21 21 26 20 36 C19 26 14 21 4 20 C14 19 19 14 20 4 Z" fill={color} stroke={C.ink} strokeWidth="2" strokeLinejoin="round" />
-    </svg>
-  );
-}
+// White die-cut outline plus a soft shadow, so each emoji reads as a sticker.
+const STICKER_FILTER = "drop-shadow(0 0 0 #fff) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 6px 10px rgba(47,58,44,0.22))";
 
-function Sticker({ src, bg, style, rot = 0, delay = "0s", float = true }) {
+function Sticker({ name, style, rot = 0, delay = "0s" }) {
   return (
-    <div className={float ? "em-float" : undefined} style={{ position: "absolute", animationDelay: delay, ...style }}>
-      <div style={{ background: bg, border: "6px solid #fff", borderRadius: "46% 54% 44% 56% / 52% 46% 54% 48%", boxShadow: "0 10px 24px rgba(47,58,44,0.18)", overflow: "hidden", aspectRatio: "7 / 8", transform: `rotate(${rot}deg)`, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-        <img src={src} alt="" style={{ width: "92%", height: "auto", display: "block" }} />
-      </div>
+    <div className="em-float" style={{ position: "absolute", animationDelay: delay, ...style }}>
+      <img src={E(name)} alt="" style={{ width: "100%", height: "auto", display: "block", transform: `rotate(${rot}deg)`, filter: STICKER_FILTER }} />
     </div>
   );
 }
@@ -146,11 +144,8 @@ export default function LandingPage() {
             <div className="hero-collage" style={{ position:'relative', height:470 }}>
               <div aria-hidden="true" style={{ position:'absolute', inset:'8% 6%', background: C.butter, borderRadius:'42% 58% 55% 45% / 48% 40% 60% 52%' }} />
               {HERO_STICKERS.map((s) => (
-                <Sticker key={s.src} src={s.src} bg={s.bg} rot={s.rot} delay={s.delay} style={{ left: s.left, top: s.top, width: s.w }} />
+                <Sticker key={s.name} name={s.name} rot={s.rot} delay={s.delay} style={{ left: s.left, top: s.top, width: s.w }} />
               ))}
-              <Sparkle style={{ width:34, left:'26%', top:'4%' }} />
-              <Sparkle style={{ width:24, right:'2%', top:'6%' }} color={C.sage} />
-              <Sparkle style={{ width:28, left:'46%', bottom:'4%' }} color={C.butter} />
             </div>
             <div className="landing-card" style={{ ...card, marginTop:8, display:'flex', alignItems:'center', gap:14, padding:'14px 18px', transform:'rotate(-1deg)', boxShadow:`4px 4px 0 ${C.sage}` }}>
               <div style={{ flex:1 }}>
@@ -168,15 +163,15 @@ export default function LandingPage() {
             <h2 className="serif" style={{ fontSize:42, marginTop:10, fontWeight:400 }}>{t("features.title")}</h2>
             <div style={{ marginTop:32, display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:22 }} className="features-grid">
               {[
-                ["features.emotion.title", "features.emotion.desc", "/stickers/peeps/happy.svg", C.peach, -2],
-                ["features.private2.title", "features.private2.desc", "/stickers/peeps/calm.svg", C.moss, 1.5],
-                ["features.sos.title", "features.sos.desc", "/stickers/peeps/raise-hand.svg", C.sage, -1],
+                ["features.emotion.title", "features.emotion.desc", E("hug"), C.peach, -2],
+                ["features.private2.title", "features.private2.desc", E("calm"), C.moss, 1.5],
+                ["features.sos.title", "features.sos.desc", E("raised-hand"), C.sage, -1],
               ].map(([title, desc, img, bg, rot]) => (
                 <div key={title} className="landing-card em-card" style={{ ...card, paddingRight:96, minHeight:150, transform:`rotate(${rot}deg)`, boxShadow:`5px 5px 0 ${bg}` }}>
                   <div style={{ fontWeight:700, fontSize:17 }}>{t(title)}</div>
                   <p style={{ fontSize:14, color: C.inkSoft, marginTop:8, lineHeight:1.55 }}>{t(desc)}</p>
                   <div aria-hidden="true" style={{ position:'absolute', right:-14, top:-22, width:96, background: bg, border:'4px solid #fff', borderRadius:'50%', overflow:'hidden', aspectRatio:'1', boxShadow:'0 6px 14px rgba(47,58,44,0.15)' }}>
-                    <img src={img} alt="" style={{ width:'100%', marginTop:8 }} />
+                    <img src={img} alt="" style={{ width:'70%', margin:'15%' }} />
                   </div>
                 </div>
               ))}
@@ -191,8 +186,8 @@ export default function LandingPage() {
             <p style={{ color: C.inkSoft, fontSize:15, maxWidth:520, marginTop:12, lineHeight:1.65 }}>{t("science.desc")}</p>
           </div>
           <div aria-hidden="true" style={{ position:'relative', width:220, height:200, flex:'0 0 auto' }}>
-            <Sticker src="/stickers/peeps/overwhelmed.svg" bg={C.pistachio} rot={6} style={{ width:150, left:40, top:10 }} />
-            <Sparkle style={{ width:30, left:10, top:0 }} />
+            <Sticker name="seedling" rot={6} style={{ width:140, left:40, top:20 }} />
+            <Sticker name="sparkles" delay=".8s" style={{ width:56, left:0, top:0 }} />
           </div>
         </div>
 
@@ -204,9 +199,9 @@ export default function LandingPage() {
               <button className="em-btn" onClick={goApp} style={{ marginTop:18, background: C.ink, color:'#fff', border:0, padding:'12px 24px', borderRadius:999, fontSize:14, fontWeight:600, cursor:'pointer' }}>{t("journal.open")}</button>
             </div>
             <div aria-hidden="true" style={{ display:'flex', gap:12 }}>
-              {["/stickers/peeps/calm.svg", "/stickers/peeps/happy.svg"].map((src, i) => (
+              {[E("pensive"), E("heart")].map((src, i) => (
                 <div key={src} style={{ width:110, background: i ? C.peach : C.butter, border:'5px solid #fff', borderRadius:'50%', overflow:'hidden', aspectRatio:'1', transform:`rotate(${i ? 8 : -6}deg)` }}>
-                  <img src={src} alt="" style={{ width:'100%', marginTop:10 }} />
+                  <img src={src} alt="" style={{ width:'70%', margin:'15%' }} />
                 </div>
               ))}
             </div>
