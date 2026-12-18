@@ -25,25 +25,36 @@ const C = {
 // 3D stickers from Microsoft's Fluent Emoji (MIT licence, see
 // /public/stickers/emoji/LICENSE-fluent-emoji.txt). Files live in /public/stickers/emoji.
 const E = (name) => `/stickers/emoji/${name}.webp`;
+const CAT = (name) => `/stickers/cats/${name}.webp`;
+const MIX = (name) => `/stickers/mix/${name}.webp`;
+
+// Real objects (pins, clips, tape) get a plain shadow, not a white sticker edge.
+function Deco({ src, style, rot = 0 }) {
+  return (
+    <img src={src} alt="" aria-hidden="true" style={{ position: "absolute", pointerEvents: "none", zIndex: 3, transform: `rotate(${rot}deg)`, filter: "drop-shadow(0 4px 5px rgba(47,58,44,0.28))", ...style }} />
+  );
+}
 
 const HERO_STICKERS = [
-  { name: "raised-hand", left: "36%", top: "16%", w: "30%", rot: -8,  delay: "0s"   },
-  { name: "happy",       left: "6%",  top: "10%", w: "22%", rot: -10, delay: ".7s"  },
-  { name: "hug",         left: "72%", top: "6%",  w: "22%", rot: 9,   delay: "1.3s" },
-  { name: "seedling",    left: "10%", top: "56%", w: "20%", rot: 6,   delay: ".4s"  },
-  { name: "heart",       left: "70%", top: "52%", w: "20%", rot: -7,  delay: "1s"   },
-  { name: "calm",        left: "42%", top: "64%", w: "17%", rot: 5,   delay: "1.6s" },
-  { name: "sun",         left: "84%", top: "34%", w: "13%", rot: 0,   delay: ".2s"  },
-  { name: "sparkles",    left: "2%",  top: "38%", w: "12%", rot: 0,   delay: "1.1s" },
+  { src: MIX("blue-hibiscus"),   left: "18%", top: "2%",  w: "22%", rot: -12, delay: ".2s"  },
+  { src: MIX("pink-hibiscus"),   left: "70%", top: "40%", w: "24%", rot: 14,  delay: ".9s"  },
+  { src: MIX("red-moon"),        left: "0%",  top: "34%", w: "17%", rot: -6,  delay: "1.4s" },
+  { src: MIX("yellow-hibiscus"), left: "56%", top: "74%", w: "18%", rot: 8,   delay: ".5s"  },
+  { src: MIX("memories-plate"),  left: "27%", top: "26%", w: "46%", rot: -5,  delay: "0s"   },
+  { src: MIX("pink-bow"),        left: "2%",  top: "4%",  w: "20%", rot: -9,  delay: ".7s"  },
+  { src: MIX("watercolor-butterfly"), left: "72%", top: "2%",  w: "24%", rot: 8,   delay: "1.3s" },
+  { src: MIX("snoopy-hearts"),   left: "6%",  top: "52%", w: "24%", rot: -6,  delay: ".4s"  },
+  { src: MIX("smiley-star"),     left: "38%", top: "70%", w: "14%", rot: -10, delay: "1.1s" },
+  { src: MIX("blue-heart"),      left: "88%", top: "26%", w: "11%", rot: 12,  delay: "1.7s" },
 ];
 
 // White die-cut outline plus a soft shadow, so each emoji reads as a sticker.
 const STICKER_FILTER = "drop-shadow(0 0 0 #fff) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 6px 10px rgba(47,58,44,0.22))";
 
-function Sticker({ name, style, rot = 0, delay = "0s" }) {
+function Sticker({ name, src, style, rot = 0, delay = "0s" }) {
   return (
     <div className="em-float" style={{ position: "absolute", animationDelay: delay, ...style }}>
-      <img src={E(name)} alt="" style={{ width: "100%", height: "auto", display: "block", transform: `rotate(${rot}deg)`, filter: STICKER_FILTER }} />
+      <img src={src || E(name)} alt="" style={{ width: "100%", height: "auto", display: "block", transform: `rotate(${rot}deg)`, filter: STICKER_FILTER }} />
     </div>
   );
 }
@@ -144,10 +155,12 @@ export default function LandingPage() {
             <div className="hero-collage" style={{ position:'relative', height:470 }}>
               <div aria-hidden="true" style={{ position:'absolute', inset:'8% 6%', background: C.butter, borderRadius:'42% 58% 55% 45% / 48% 40% 60% 52%' }} />
               {HERO_STICKERS.map((s) => (
-                <Sticker key={s.name} name={s.name} rot={s.rot} delay={s.delay} style={{ left: s.left, top: s.top, width: s.w }} />
+                <Sticker key={s.src} src={s.src} rot={s.rot} delay={s.delay} style={{ left: s.left, top: s.top, width: s.w }} />
               ))}
+              <Deco src={MIX("red-pin")} rot={-25} style={{ width: "6%", left: "28%", top: "20%" }} />
             </div>
-            <div className="landing-card" style={{ ...card, marginTop:8, display:'flex', alignItems:'center', gap:14, padding:'14px 18px', transform:'rotate(-1deg)', boxShadow:`4px 4px 0 ${C.sage}` }}>
+            <div className="landing-card" style={{ ...card, overflow:"visible", marginTop:8, display:'flex', alignItems:'center', gap:14, padding:'14px 18px', transform:'rotate(-1deg)', boxShadow:`4px 4px 0 ${C.sage}` }}>
+              <Deco src={MIX("pink-tape")} rot={-14} style={{ width: 84, left: -46, top: -40 }} />
               <div style={{ flex:1 }}>
                 <div className="tracking-mini" style={tag}>{t("session.tag")}</div>
                 <div style={{ marginTop:4, fontSize:13, color: C.inkSoft }}>{t("session.sub")}</div>
@@ -163,15 +176,17 @@ export default function LandingPage() {
             <h2 className="serif" style={{ fontSize:42, marginTop:10, fontWeight:400 }}>{t("features.title")}</h2>
             <div style={{ marginTop:32, display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:22 }} className="features-grid">
               {[
-                ["features.emotion.title", "features.emotion.desc", E("hug"), C.peach, -2],
-                ["features.private2.title", "features.private2.desc", E("calm"), C.moss, 1.5],
-                ["features.sos.title", "features.sos.desc", E("raised-hand"), C.sage, -1],
-              ].map(([title, desc, img, bg, rot]) => (
+                ["features.emotion.title", "features.emotion.desc", MIX("pink-hibiscus"), C.peach, -2, "red-clip", "smiley-star"],
+                ["features.private2.title", "features.private2.desc", MIX("pearl-shell"), C.moss, 1.5, "gold-clip", "blue-heart"],
+                ["features.sos.title", "features.sos.desc", MIX("snoopy-hearts"), C.sage, -1, "pink-clip", "pink-hearts"],
+              ].map(([title, desc, img, bg, rot, clip, flower]) => (
                 <div key={title} className="landing-card em-card" style={{ ...card, paddingRight:96, minHeight:150, transform:`rotate(${rot}deg)`, boxShadow:`5px 5px 0 ${bg}` }}>
+                  <Deco src={MIX(clip)} rot={rot * 3} style={{ width: 44, left: "38%", top: -34 }} />
+                  <Deco src={MIX(flower)} rot={-rot * 6} style={{ width: 62, right: 58, top: -34, zIndex: 2, filter: STICKER_FILTER }} />
                   <div style={{ fontWeight:700, fontSize:17 }}>{t(title)}</div>
                   <p style={{ fontSize:14, color: C.inkSoft, marginTop:8, lineHeight:1.55 }}>{t(desc)}</p>
                   <div aria-hidden="true" style={{ position:'absolute', right:-14, top:-22, width:96, background: bg, border:'4px solid #fff', borderRadius:'50%', overflow:'hidden', aspectRatio:'1', boxShadow:'0 6px 14px rgba(47,58,44,0.15)' }}>
-                    <img src={img} alt="" style={{ width:'70%', margin:'15%' }} />
+                    <img src={img} alt="" style={{ width:'86%', margin:'7%' }} />
                   </div>
                 </div>
               ))}
@@ -186,24 +201,29 @@ export default function LandingPage() {
             <p style={{ color: C.inkSoft, fontSize:15, maxWidth:520, marginTop:12, lineHeight:1.65 }}>{t("science.desc")}</p>
           </div>
           <div aria-hidden="true" style={{ position:'relative', width:220, height:200, flex:'0 0 auto' }}>
-            <Sticker name="seedling" rot={6} style={{ width:140, left:40, top:20 }} />
+            <Sticker src={MIX("blue-butterfly")} rot={-8} delay=".5s" style={{ width:100, left:110, top:90 }} />
+            <Sticker src={MIX("yellow-hibiscus")} rot={6} style={{ width:110, left:40, top:10 }} />
+            <Deco src={MIX("teal-pin")} rot={20} style={{ width:34, left:86, top:-6 }} />
             <Sticker name="sparkles" delay=".8s" style={{ width:56, left:0, top:0 }} />
           </div>
         </div>
 
         <div id="journal" style={{ maxWidth:1280, margin:'0 auto', padding:'0 32px 80px' }}>
-          <div style={{ background: C.sage, borderRadius:28, padding:'48px 40px', display:'flex', alignItems:'center', justifyContent:'space-between', gap:24, flexWrap:'wrap', position:'relative', overflow:'hidden' }}>
+          <div style={{ background: C.sage, borderRadius:28, padding:'48px 40px', display:'flex', alignItems:'center', justifyContent:'space-between', gap:24, flexWrap:'wrap', position:'relative', overflow:'visible' }}>
+            <Deco src={MIX("clothespin")} rot={-20} style={{ width: 120, left: 30, top: -30 }} />
+            <Deco src={MIX("red-bow")} rot={15} style={{ width: 70, right: 24, top: -30, filter: STICKER_FILTER }} />
             <div>
               <div className="tracking-mini" style={{ color: C.ink, fontWeight:600 }}>{t("journal.tag")}</div>
               <h2 className="serif" style={{ fontSize:38, marginTop:10, fontWeight:400, color: C.ink }}>{t("journal.title")}</h2>
               <button className="em-btn" onClick={goApp} style={{ marginTop:18, background: C.ink, color:'#fff', border:0, padding:'12px 24px', borderRadius:999, fontSize:14, fontWeight:600, cursor:'pointer' }}>{t("journal.open")}</button>
             </div>
             <div aria-hidden="true" style={{ display:'flex', gap:12 }}>
-              {[E("pensive"), E("heart")].map((src, i) => (
-                <div key={src} style={{ width:110, background: i ? C.peach : C.butter, border:'5px solid #fff', borderRadius:'50%', overflow:'hidden', aspectRatio:'1', transform:`rotate(${i ? 8 : -6}deg)` }}>
-                  <img src={src} alt="" style={{ width:'70%', margin:'15%' }} />
-                </div>
-              ))}
+              <div style={{ width:110, background: C.butter, border:'5px solid #fff', borderRadius:'50%', overflow:'hidden', aspectRatio:'1', transform:'rotate(-6deg)' }}>
+                <img src={MIX("wax-seal")} alt="" style={{ width:'86%', margin:'7%' }} />
+              </div>
+              <div style={{ width:110, background: C.peach, border:'5px solid #fff', borderRadius:'50%', overflow:'hidden', aspectRatio:'1', transform:'rotate(8deg)' }}>
+                <img src={CAT("bouquet")} alt="" style={{ width:'86%', margin:'7%' }} />
+              </div>
             </div>
           </div>
         </div>

@@ -51,6 +51,48 @@ const TABS = [
   { id: "chat", labelKey: "apptab.chat" },
 ];
 
+// Scrapbook stickers for each tab (files in /public/stickers/mix).
+const ST = (name) => `/stickers/mix/${name}.webp`;
+const TAB_ICON = {
+  checkin: "sunflower",
+  "voice-mood": "blue-butterfly",
+  journal: "pink-bow",
+  wellness: "pearl-shell",
+  chat: "smiley-star",
+};
+// side: l = left margin, r = right margin; top in px; w = width; obj = real object (pin/clip/tape)
+const TAB_STICKERS = {
+  checkin:      [["sunflower", "l", 10, 120, -8], ["pink-hearts", "r", 40, 96, 10], ["smiley-star", "r", 190, 70, -12], ["blueberries", "l", 260, 84, 6]],
+  "voice-mood": [["blue-butterfly", "l", 20, 120, -10], ["jellyfish", "r", 30, 80, 6], ["blue-heart", "r", 210, 64, -10], ["blue-hibiscus", "l", 260, 90, 12]],
+  journal:      [["memories-plate", "l", 20, 150, -7], ["pink-bow", "r", 20, 96, 9], ["clothespin", "r", 170, 110, -14, 1], ["starry-night", "l", 230, 100, 6], ["pink-hibiscus", "r", 260, 84, -8]],
+  wellness:     [["pearl-shell", "l", 20, 110, -6], ["dolphin", "r", 30, 90, 10], ["green-hibiscus", "r", 200, 84, -8], ["denim-star", "l", 240, 70, 14]],
+  chat:         [["snoopy-hearts", "l", 10, 120, -6], ["red-bow", "r", 30, 90, 10], ["wax-seal", "r", 170, 70, -12], ["watercolor-butterfly", "l", 230, 100, 8]],
+};
+const TAB_PIN = { checkin: "red-pin", "voice-mood": "teal-pin", journal: "pink-pin", wellness: "red-pin", chat: "teal-pin" };
+const DIECUT = "drop-shadow(0 0 0 #fff) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 6px 10px rgba(47,58,44,0.2))";
+const OBJ_SHADOW = "drop-shadow(0 4px 5px rgba(47,58,44,0.28))";
+
+function TabStickers({ tab }) {
+  const list = TAB_STICKERS[tab] || [];
+  return (
+    <>
+      {/* desktop: stickers in the empty margins beside the content */}
+      <div className="mg-side-stickers" aria-hidden="true">
+        {list.map(([name, side, top, w, rot, obj], i) => (
+          <img key={name + i} src={ST(name)} alt="" className="mg-float"
+            style={{ position: "absolute", top, width: w, [side === "l" ? "right" : "left"]: `calc(100% + ${side === "l" ? 24 + (i % 2) * 40 : 24 + (i % 2) * 30}px)`, transform: `rotate(${rot}deg)`, filter: obj ? OBJ_SHADOW : DIECUT, animationDelay: `${i * 0.5}s`, zIndex: obj ? 2 : 1 }} />
+        ))}
+      </div>
+      {/* phones: a small sticker strip above the content */}
+      <div className="mg-strip-stickers" aria-hidden="true">
+        {list.filter((x) => !x[5]).slice(0, 4).map(([name, , , , rot], i) => (
+          <img key={name + i} src={ST(name)} alt="" style={{ height: 54, width: "auto", transform: `rotate(${rot}deg)`, filter: DIECUT }} />
+        ))}
+      </div>
+    </>
+  );
+}
+
 export default function MindGuardApp() {
   const { t, lang } = useLanguage();
   const navigate = useNavigate();
@@ -956,6 +998,7 @@ export default function MindGuardApp() {
       `}</style>
 
       <div
+        className="mg-board"
         style={{
           minHeight: "100vh",
           background: "var(--bg)",
@@ -1077,11 +1120,14 @@ export default function MindGuardApp() {
               <button
                 key={tb.id}
                 onClick={() => setTab(tb.id)}
+                className="mg-tab-pill"
                 style={{
-                  padding: "8px 14px",
+                  padding: "8px 16px 8px 12px",
                   borderRadius: 999,
-                  fontSize: 12,
+                  fontSize: 12.5,
                   cursor: "pointer",
+                  transform: tab === tb.id ? "rotate(-1.5deg)" : "none",
+                  boxShadow: tab === tb.id ? "3px 3px 0 color-mix(in srgb, var(--accent-ink) 30%, transparent)" : "none",
                   border:
                     tab === tb.id ? "1px solid var(--accent)" : "0.5px solid color-mix(in srgb, var(--accent-ink) 24%, transparent)",
                   background: tab === tb.id ? "color-mix(in srgb, var(--accent-ink) 18%, transparent)" : "transparent",
@@ -1089,13 +1135,27 @@ export default function MindGuardApp() {
                   fontWeight: tab === tb.id ? 700 : 500,
                 }}
               >
+                <img src={ST(TAB_ICON[tb.id])} alt="" aria-hidden="true" style={{ width: 20, height: 20, objectFit: "contain", marginRight: 6, verticalAlign: "-5px", filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.15))" }} />
                 {t(tb.labelKey)}
               </button>
             ))}
           </div>
         </div>
 
-        <main id="main-content" style={{ maxWidth: 720, margin: "18px auto", padding: "0 16px" }}>
+        <style>{`
+          .mg-float{animation:mgFloat 5s ease-in-out infinite}
+          @keyframes mgFloat{0%,100%{translate:0 0}50%{translate:0 -8px}}
+          .mg-side-stickers{position:absolute;inset:0;pointer-events:none}
+          .mg-strip-stickers{display:none}
+          .mg-tab-pill{transition:transform .15s}
+          html:not([data-bg-image="1"]) .mg-board{background-image:radial-gradient(color-mix(in srgb, var(--accent-ink) 22%, transparent) 1.2px, transparent 1.3px)!important;background-size:22px 22px!important}
+          .mg-tab-pill:hover{transform:rotate(-2deg) translateY(-1px)}
+          @media (max-width:1100px){.mg-side-stickers{display:none}.mg-strip-stickers{display:flex;justify-content:center;gap:14px;margin:-4px 0 14px}}
+          @media (prefers-reduced-motion:reduce){.mg-float{animation:none}.mg-tab-pill{transition:none}}
+        `}</style>
+        <main id="main-content" style={{ maxWidth: 720, margin: "26px auto 18px", padding: "0 16px", position: "relative" }}>
+          <TabStickers tab={tab} />
+          <img src={ST(TAB_PIN[tab])} alt="" aria-hidden="true" style={{ position: "absolute", top: -20, right: 30, width: 34, transform: "rotate(-12deg)", filter: "drop-shadow(0 4px 4px rgba(47,58,44,0.3))", zIndex: 5, pointerEvents: "none" }} />
           {tab === "checkin" && (
             <>
               {/* Day-after check-back for a RED disclosure. Renders nothing
