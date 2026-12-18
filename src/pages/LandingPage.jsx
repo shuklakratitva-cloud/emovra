@@ -38,12 +38,11 @@ function Deco({ src, style, rot = 0 }) {
 const HERO_STICKERS = [
   { src: MIX("blue-hibiscus"),   left: "18%", top: "2%",  w: "22%", rot: -12, delay: ".2s"  },
   { src: MIX("pink-hibiscus"),   left: "70%", top: "40%", w: "24%", rot: 14,  delay: ".9s"  },
-  { src: MIX("red-moon"),        left: "0%",  top: "34%", w: "17%", rot: -6,  delay: "1.4s" },
   { src: MIX("yellow-hibiscus"), left: "56%", top: "74%", w: "18%", rot: 8,   delay: ".5s"  },
   { src: MIX("memories-plate"),  left: "27%", top: "26%", w: "46%", rot: -5,  delay: "0s"   },
   { src: MIX("pink-bow"),        left: "2%",  top: "4%",  w: "20%", rot: -9,  delay: ".7s"  },
   { src: MIX("watercolor-butterfly"), left: "72%", top: "2%",  w: "24%", rot: 8,   delay: "1.3s" },
-  { src: MIX("snoopy-hearts"),   left: "6%",  top: "52%", w: "24%", rot: -6,  delay: ".4s"  },
+  { src: MIX("snoopy-hearts"),   left: "3%",  top: "40%", w: "25%", rot: -6,  delay: ".4s"  },
   { src: MIX("smiley-star"),     left: "38%", top: "70%", w: "14%", rot: -10, delay: "1.1s" },
   { src: MIX("blue-heart"),      left: "88%", top: "26%", w: "11%", rot: 12,  delay: "1.7s" },
 ];
