@@ -2,7 +2,7 @@ import { API_BASE as API } from "../config/api.js";
 const DEFAULT_THEME = {
   id: "emovra-garden",
   bg: "#F6F3E1",
-  card: "#FFFFFF",
+  card: "#FFF9EA",
   accent: "#F2B48C",
   text: "#2F3A2C",
   accentInk: "#4F6B45",
