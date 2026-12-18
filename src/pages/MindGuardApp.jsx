@@ -1046,7 +1046,7 @@ export default function MindGuardApp() {
             >
               EMOVRA
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div className="mg-header-actions" style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <LanguageToggle style={{ color: "#a78bfa", borderColor: "rgba(167,139,250,0.4)" }} />
               <button
                 onClick={() => navigate("/dashboard")}
@@ -1072,7 +1072,7 @@ export default function MindGuardApp() {
               ) : (
                 <span style={{ fontSize: 20 }}>{avatarProfile.avatar}</span>
               )}
-              <span style={{ fontSize: 12, color: "var(--text)", opacity: 0.7 }}>
+              <span className="mg-hi" style={{ fontSize: 12, color: "var(--text)", opacity: 0.7 }}>
                 {t("app.hiGreeting", { name: user.name })} {isAdmin && "👑"}
               </span>
               {isAdmin && (
@@ -1157,8 +1157,35 @@ export default function MindGuardApp() {
           .mg-tab-pill:hover{transform:rotate(-2deg) translateY(-1px)}
           @media (max-width:1100px){.mg-side-stickers{display:none}.mg-strip-stickers{display:flex;justify-content:center;gap:14px;margin:-4px 0 14px}}
           @media (prefers-reduced-motion:reduce){.mg-float{animation:none}.mg-tab-pill{transition:none}}
-          .mg-look-basic .mg-main{}
+          @media (max-width:480px){.mg-hi{display:none}.mg-header-actions{gap:6px!important}}
+          /* Basic: warm instead of white - the bar matches the page, cards are cream. */
+          .mg-look-basic .mg-header{background:#F6F3E1!important}
+          .mg-look-basic .mg-header button:not(.mg-tab-pill){background:#FFF9EA!important}
+          .mg-look-basic .mg-main{--card-bg:#FFF9EA;--surface:#F7F1D3}
+          .mg-look-basic .mg-main div[style*="var(--card-bg)"]{border:1.5px solid #CCCEB0!important}
+          .mg-look-basic .mg-btn-speak,.mg-look-basic .mg-btn-clear{background:#FFF9EA!important;border:1.5px solid #9EB294!important;color:#2F3A2C!important}
 
+          /* The top bar takes each look's own background, so the tabs sit on the page instead of a white strip. */
+          .mg-look-journal .mg-header{background:#4F6B45!important;--text:#E9E4BF;--text-h:#FFFDF6;--muted:#CCCEB0;--accent-ink:#E9E4BF}
+          .mg-look-cozy .mg-header{background:#E9E4BF!important}
+          .mg-look-pinboard .mg-header{background-color:#C9A77C!important;background-image:radial-gradient(rgba(90,60,30,.25) 1px,transparent 1.5px),radial-gradient(rgba(255,240,210,.25) 1px,transparent 1.5px)!important;background-size:9px 9px,13px 13px!important;background-position:0 0,4px 6px!important;--accent-ink:#2F3A2C}
+          .mg-look-journal .mg-header button:not(.mg-tab-pill){background:rgba(255,253,246,.1)!important;color:#FFFDF6!important;border-color:rgba(233,228,191,.5)!important}
+          /* No white boxes in the themed looks: each one tints its cards, typing box and buttons. */
+          .mg-look-journal .mg-main{--card-bg:#FFFDF6;--surface:#F7F1D3}
+          .mg-look-journal .mg-main div[style*="var(--card-bg)"]{border:1.5px dashed #CCCEB0!important;box-shadow:none!important}
+          .mg-look-journal .mg-btn-speak,.mg-look-journal .mg-btn-clear{background:transparent!important;border:1.5px solid #4F6B45!important;color:#2F3A2C!important}
+          .mg-look-cozy .mg-main{background:#FFFDF6!important;--card-bg:#F6F0D2;--surface:#FBEDE0}
+          .mg-look-cozy .mg-btn-speak{background:#B5C0A2!important;border:1.5px solid #4F6B45!important;color:#2F3A2C!important}
+          .mg-look-cozy .mg-btn-clear{background:transparent!important;border:1.5px solid #4F6B45!important;color:#2F3A2C!important}
+          .mg-look-cozy .mg-header button:not(.mg-tab-pill){background:#FFF8E6!important}
+          .mg-look-pinboard .mg-main{--card-bg:#FBF3D5;--surface:#FFFBEA}
+          .mg-look-pinboard .mg-main::before{background:#FBF3D5!important}
+          .mg-look-pinboard .mg-main div[style*="var(--card-bg)"]{border:none!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+          .mg-look-pinboard .mg-main textarea{background:repeating-linear-gradient(#FFFBEA 0 27px,#e6dcc0 27px 28px)!important;line-height:28px!important}
+          .mg-look-pinboard .mg-btn-speak,.mg-look-pinboard .mg-btn-clear{border:none!important;border-radius:3px!important;box-shadow:1px 2px 0 rgba(0,0,0,.18)!important;color:#2F3A2C!important}
+          .mg-look-pinboard .mg-btn-speak{background:#E7CFB8!important;transform:rotate(-1.5deg)}
+          .mg-look-pinboard .mg-btn-clear{background:#D9BF96!important;transform:rotate(1.5deg)}
+          .mg-look-pinboard .mg-header button:not(.mg-tab-pill){background:#FBF3D5!important;border-radius:3px!important;border:none!important;box-shadow:1px 2px 0 rgba(0,0,0,.18)!important}
           /* ---------- Journal: an open diary ---------- */
           html:not([data-bg-image="1"]) .mg-board.mg-look-journal{background-color:#4F6B45!important;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.2px)!important;background-size:18px 18px!important}
           .mg-look-journal .mg-tabs{gap:4px!important;align-items:flex-end;max-width:752px!important}
@@ -1320,7 +1347,7 @@ export default function MindGuardApp() {
                   {loading && (
                     <span style={{ fontSize: 11, opacity: 0.5 }}>{t("checkin.takesTime")}</span>
                   )}
-                  <button
+                  <button className="mg-btn-speak"
                     onClick={() => (listening ? stopListening() : startListening())}
                     style={{
                       padding: "10px 18px",
@@ -1334,7 +1361,7 @@ export default function MindGuardApp() {
                   >
                     🎙 {listening ? t("checkin.stop") : t("checkin.speak")}
                   </button>
-                  <button
+                  <button className="mg-btn-clear"
                     onClick={() => {
                       setInputText("");
                       setAnalysis(null);
