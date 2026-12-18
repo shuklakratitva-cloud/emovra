@@ -831,7 +831,7 @@ export default function MindGuardApp() {
           style={{
             maxWidth: 420,
             width: "100%",
-            background: "var(--card-bg, #16161a)",
+            background: "var(--card-bg, var(--surface))",
             borderRadius: 20,
             padding: 32,
             border: "1px solid var(--border)",
@@ -880,8 +880,8 @@ export default function MindGuardApp() {
                     minWidth: 140,
                     padding: "10px 12px",
                     borderRadius: 8,
-                    border: "0.5px solid rgba(212,197,160,0.2)",
-                    background: "#0f0f11",
+                    border: "0.5px solid color-mix(in srgb, var(--accent-ink) 24%, transparent)",
+                    background: "var(--surface)",
                     color: "var(--text)",
                   }}
                 />
@@ -910,7 +910,7 @@ export default function MindGuardApp() {
                   padding: "8px 12px",
                   borderRadius: 8,
                   background: "transparent",
-                  border: "1px solid rgba(212,197,160,0.2)",
+                  border: "1px solid color-mix(in srgb, var(--accent-ink) 24%, transparent)",
                   color: "var(--muted)",
                   cursor: "pointer",
                   fontSize: 11,
@@ -971,7 +971,7 @@ export default function MindGuardApp() {
             position: "sticky",
             top: 0,
             zIndex: 100,
-            background: "rgba(10,10,12,1)",
+            background: "var(--card-bg)",
             backdropFilter: "blur(20px)",
           }}
         >
@@ -984,7 +984,7 @@ export default function MindGuardApp() {
               padding: "14px 20px",
               maxWidth: 900,
               margin: "0 auto",
-              borderBottom: "0.5px solid rgba(212,197,160,0.15)",
+              borderBottom: "0.5px solid color-mix(in srgb, var(--accent-ink) 18%, transparent)",
             }}
           >
             <div
@@ -1006,7 +1006,7 @@ export default function MindGuardApp() {
                 style={{
                   padding: "6px 12px",
                   borderRadius: 999,
-                  border: "0.5px solid rgba(212,197,160,0.3)",
+                  border: "0.5px solid color-mix(in srgb, var(--accent-ink) 36%, transparent)",
                   background: "transparent",
                   color: "var(--text-h)",
                   cursor: "pointer",
@@ -1034,8 +1034,8 @@ export default function MindGuardApp() {
                   style={{
                     padding: "6px 12px",
                     borderRadius: 999,
-                    border: "0.5px solid rgba(212,197,160,0.3)",
-                    background: "rgba(212,197,160,0.12)",
+                    border: "0.5px solid color-mix(in srgb, var(--accent-ink) 36%, transparent)",
+                    background: "color-mix(in srgb, var(--accent-ink) 14%, transparent)",
                     color: "var(--text-h)",
                     cursor: "pointer",
                     fontSize: 11,
@@ -1050,8 +1050,8 @@ export default function MindGuardApp() {
                 style={{
                   padding: "6px 14px",
                   borderRadius: 999,
-                  border: "0.5px solid rgba(212,197,160,0.3)",
-                  background: "#141416",
+                  border: "0.5px solid color-mix(in srgb, var(--accent-ink) 36%, transparent)",
+                  background: "var(--surface)",
                   color: "var(--text-h)",
                   cursor: "pointer",
                   fontSize: 12,
@@ -1083,9 +1083,9 @@ export default function MindGuardApp() {
                   fontSize: 12,
                   cursor: "pointer",
                   border:
-                    tab === tb.id ? "1px solid var(--accent)" : "0.5px solid rgba(212,197,160,0.2)",
-                  background: tab === tb.id ? "rgba(212,176,122,0.15)" : "transparent",
-                  color: tab === tb.id ? "var(--text-h)" : "rgba(232,220,198,0.6)",
+                    tab === tb.id ? "1px solid var(--accent)" : "0.5px solid color-mix(in srgb, var(--accent-ink) 24%, transparent)",
+                  background: tab === tb.id ? "color-mix(in srgb, var(--accent-ink) 18%, transparent)" : "transparent",
+                  color: tab === tb.id ? "var(--text-h)" : "var(--muted)",
                   fontWeight: tab === tb.id ? 700 : 500,
                 }}
               >
@@ -1144,7 +1144,7 @@ export default function MindGuardApp() {
                 style={{
                   padding: 20,
                   borderRadius: 16,
-                  border: "0.5px solid rgba(212,197,160,0.18)",
+                  border: "0.5px solid color-mix(in srgb, var(--accent-ink) 22%, transparent)",
                   background: "var(--card-bg)",
                 }}
               >
@@ -1166,8 +1166,8 @@ export default function MindGuardApp() {
                     width: "100%",
                     padding: 14,
                     borderRadius: 12,
-                    border: "0.5px solid rgba(212,197,160,0.18)",
-                    background: "#0f0f11",
+                    border: "0.5px solid color-mix(in srgb, var(--accent-ink) 22%, transparent)",
+                    background: "var(--surface)",
                     color: "var(--text)",
                     outline: "none",
                   }}
@@ -1221,7 +1221,7 @@ export default function MindGuardApp() {
                     style={{
                       padding: "10px 18px",
                       borderRadius: 999,
-                      border: "0.5px solid rgba(212,197,160,0.3)",
+                      border: "0.5px solid color-mix(in srgb, var(--accent-ink) 36%, transparent)",
                       background: "transparent",
                       color: "var(--text-h)",
                       cursor: "pointer",
@@ -1238,9 +1238,9 @@ export default function MindGuardApp() {
                     style={{
                       padding: "10px 18px",
                       borderRadius: 999,
-                      border: "0.5px solid rgba(255,255,255,0.12)",
+                      border: "0.5px solid color-mix(in srgb, var(--text) 12%, transparent)",
                       background: "transparent",
-                      color: "rgba(232,220,198,0.6)",
+                      color: "var(--muted)",
                       cursor: "pointer",
                       fontSize: 12,
                     }}
@@ -1268,8 +1268,8 @@ export default function MindGuardApp() {
                 <div style={{ marginTop: 16 }}>
                   <div
                     style={{
-                      background: "rgba(18,18,20,0.9)",
-                      border: "0.5px solid rgba(212,197,160,0.15)",
+                      background: "var(--card-bg)",
+                      border: "0.5px solid color-mix(in srgb, var(--accent-ink) 18%, transparent)",
                       borderRadius: 12,
                       padding: 8,
                     }}
@@ -1290,9 +1290,9 @@ export default function MindGuardApp() {
                     style={{
                       marginTop: 12,
                       padding: 14,
-                      border: "0.5px solid rgba(212,197,160,0.18)",
+                      border: "0.5px solid color-mix(in srgb, var(--accent-ink) 22%, transparent)",
                       borderRadius: 12,
-                      background: "rgba(18,18,20,0.9)",
+                      background: "var(--card-bg)",
                       color: "var(--text)",
                       fontSize: 13,
                     }}
@@ -1307,15 +1307,15 @@ export default function MindGuardApp() {
                           key={i}
                           style={{
                             padding: 12,
-                            border: "0.5px solid rgba(212,197,160,0.15)",
-                            background: "rgba(18,18,20,0.9)",
+                            border: "0.5px solid color-mix(in srgb, var(--accent-ink) 18%, transparent)",
+                            background: "var(--card-bg)",
                             borderRadius: 10,
                             marginTop: 8,
                             fontSize: 13,
                           }}
                         >
                           <b style={{ color: "var(--text-h)" }}>{c.technique}</b>
-                          <p style={{ margin: "6px 0 0 0", color: "rgba(232,220,198,0.7)" }}>
+                          <p style={{ margin: "6px 0 0 0", color: "var(--muted)" }}>
                             {c.advice}
                           </p>
                         </div>
@@ -1363,8 +1363,8 @@ export default function MindGuardApp() {
               padding: "16px",
               textAlign: "center",
               fontSize: "11px",
-              color: "rgba(232,220,198,0.4)",
-              borderTop: "0.5px solid rgba(212,197,160,0.12)",
+              color: "var(--muted)",
+              borderTop: "0.5px solid color-mix(in srgb, var(--accent-ink) 14%, transparent)",
             }}
           >
             <span style={{ color: "var(--text-h)", letterSpacing: "0.15em", fontWeight: 700 }}>
