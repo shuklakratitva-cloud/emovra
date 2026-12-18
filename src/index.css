@@ -1,13 +1,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap');
 
 :root {
-  --bg: #f8fafc;
+  --bg: #F6F3E1;
   --card-bg: #ffffff;
-  --text: #0f172a;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --primary: #8b5cf6;
-  --primary-2: #6366f1;
+  --text: #2F3A2C;
+  --muted: #5B6656;
+  --border: rgba(47,58,44,0.14);
+  --primary: #4F6B45;
+  --primary-2: #9EB294;
   --shadow: 0 10px 30px rgba(0,0,0,0.06);
   --radius: 16px;
 }
@@ -34,15 +34,15 @@ div[style*="border: 1px solid"]:not(#auth-card-fix):not(#auth-card-fix *):not([c
 
 /* AUTH CARD */
 #auth-card-fix {
-  background: #1a1033 !important;
-  border: 1px solid #4c1d95 !important;
+  background: var(--card-bg) !important;
+  border: 1px solid var(--border) !important;
   border-radius: 20px !important;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.6) !important;
+  box-shadow: 6px 6px 0 var(--primary-2, #9EB294) !important;
 }
-#auth-card-fix h1 { color: #fff !important; }
-#auth-card-fix label { color: #e9d5ff !important; }
-#auth-card-fix p, #auth-card-fix span { color: #a78bfa !important; }
-#auth-card-fix input { background: #2a1b4d !important; color: #fff !important; border: 1px solid #4c1d95 !important; }
+#auth-card-fix h1 { color: var(--text) !important; }
+#auth-card-fix label { color: var(--text) !important; }
+#auth-card-fix p, #auth-card-fix span { color: var(--muted) !important; }
+#auth-card-fix input { background: var(--surface, #FBF8EE) !important; color: var(--text) !important; border: 1px solid var(--border) !important; }
 
 footer { background: var(--card-bg); border-top: 1px solid var(--border); margin-top: 60px !important; padding: 32px 20px !important; }
 
@@ -65,17 +65,18 @@ footer { background: var(--card-bg); border-top: 1px solid var(--border); margin
 /* "Talk to a volunteer" — append to whichever stylesheet your main app loads */
 
 .ttv {
-  background: #171b16;
-  border: 1px solid #2d3429;
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border, rgba(47,58,44,0.14));
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent-ink, #4F6B45) 16%, transparent);
   border-radius: 18px;
   padding: 22px;
   max-width: 460px;
-  color: #ecefe2;
+  color: var(--text, #2F3A2C);
   font-family: inherit;
 }
-.ttv h3 { margin: 0 0 8px; font-size: 19px; color: #ecefe2; }
-.ttv p { margin: 0 0 14px; font-size: 14.5px; line-height: 1.5; color: #b3bbac; }
-.ttv b { color: #d4b07a; }
+.ttv h3 { margin: 0 0 8px; font-size: 19px; color: var(--text, #2F3A2C); }
+.ttv p { margin: 0 0 14px; font-size: 14.5px; line-height: 1.5; color: var(--muted, #5B6656); }
+.ttv b { color: var(--accent-ink, #4F6B45); }
 
 .ttv-btn {
   appearance: none;
@@ -83,8 +84,8 @@ footer { background: var(--card-bg); border-top: 1px solid var(--border); margin
   font: inherit;
   font-weight: 700;
   font-size: 16px;
-  background: #d4b07a;
-  color: #241b0c;
+  background: var(--accent, #F2B48C);
+  color: var(--on-accent, #2F3A2C);
   border-radius: 12px;
   padding: 14px 18px;
   width: 100%;
@@ -98,8 +99,8 @@ footer { background: var(--card-bg); border-top: 1px solid var(--border); margin
   font: inherit;
   font-size: 14px;
   background: none;
-  border: 1px solid #343b2e;
-  color: #b3bbac;
+  border: 1px solid var(--border, rgba(47,58,44,0.14));
+  color: var(--muted, #5B6656);
   border-radius: 10px;
   padding: 9px 16px;
   cursor: pointer;
@@ -108,7 +109,7 @@ footer { background: var(--card-bg); border-top: 1px solid var(--border); margin
 
 .ttv-small {
   font-size: 12.5px !important;
-  color: #8c9486 !important;
+  color: var(--muted, #5B6656) !important;
   margin: 14px 0 0 !important;
   line-height: 1.5;
 }
@@ -116,8 +117,8 @@ footer { background: var(--card-bg); border-top: 1px solid var(--border); margin
 .ttv-err {
   margin: 12px 0 0 !important;
   padding: 9px 12px;
-  background: #3a211d;
-  color: #f09c92;
+  background: color-mix(in srgb, var(--risk-red, #B42318) 12%, transparent);
+  color: var(--risk-red, #B42318);
   border-radius: 10px;
   font-size: 13.5px !important;
 }
