@@ -283,7 +283,7 @@ export default function Dashboard() {
         .ev-status-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--bg); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-ink) 24%, transparent); }
         .ev-card { background: var(--card-bg); border: 1px solid color-mix(in srgb, var(--accent-ink) 22%, transparent); border-radius: 22px; padding: 20px; box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent-ink) 16%, transparent); }
         .ev-hello-sticker { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; border: 3px solid #fff; background: var(--surface); margin-right: 12px; flex-shrink: 0; box-shadow: 0 4px 10px rgba(0,0,0,0.12); transform: rotate(-6deg); }
-        .ev-hello-sticker img { width: 72%; margin: 14%; display: block; }
+        .ev-hello-sticker img { width: 90%; margin: 5%; display: block; }
         .ev-card-title { font-size: 13.5px; font-weight: 700; margin: 0 0 4px; color: var(--text-h); }
         .ev-bento-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
         .ev-mini-card { cursor: pointer; transition: transform 0.15s, border-color 0.15s; }
@@ -401,7 +401,7 @@ export default function Dashboard() {
 
                     <div className="ev-topbar">
             <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap" }}>
-              <div className="ev-hello-sticker" aria-hidden="true"><img src="/stickers/emoji/happy.webp" alt="" /></div>
+              <div className="ev-hello-sticker" aria-hidden="true"><img src="/stickers/mix/smiley-star.webp" alt="" /></div>
               <h1 style={{ fontSize: 26, fontWeight: 700, margin: 0 }}>
                 {greeting}{firstName ? `, ${firstName}` : ""}
               </h1>
@@ -474,7 +474,7 @@ export default function Dashboard() {
                     const valid = points.filter((p) => p.y != null);
                     if (valid.length === 0) {
                       return <>
-                        <image href="/stickers/emoji/seedling.webp" x="286" y="8" width="48" height="48" />
+                        <image href="/stickers/mix/sunflower.webp" x="284" y="2" width="52" height="52" />
                         <text x="310" y="92" textAnchor="middle" fontSize="12.5" fill="var(--muted)">{t("dashboard.logMoodPrompt")}</text>
                       </>;
                     }
