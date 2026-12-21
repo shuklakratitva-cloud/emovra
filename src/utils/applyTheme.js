@@ -26,8 +26,38 @@ function brightness(color) {
   }
 }
 
+// WCAG contrast ratio between two colours (1 = none, 21 = black on white).
+function rgbOf(color) {
+  const c = String(color).trim();
+  if (c.startsWith("#")) {
+    const h = c.length === 4 ? c.slice(1).split("").map((x) => x + x).join("") : c.slice(1, 7);
+    return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+  }
+  return (c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
+}
+function luminance(color) {
+  const [r, g, b] = rgbOf(color).map((v) => {
+    const x = v / 255;
+    return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(a, b) {
+  const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+}
+// Text sits on both the page background and the cards. If the colour a
+// student picked is hard to read on either (say dark text on dark cards),
+// use whichever of their colour, a dark ink or a light cream reads best on both.
+function readable(preferred, bg, card) {
+  const worst = (c) => Math.min(contrast(c, bg), contrast(c, card));
+  if (worst(preferred) >= 4.5) return preferred;
+  return [preferred, "#1F2A1C", "#FFFDF6"].reduce((best, c) => (worst(c) > worst(best) ? c : best));
+}
+
 export function applyThemeVars(theme) {
-  const t = theme || DEFAULT_THEME;
+  const raw = theme || DEFAULT_THEME;
+  const t = { ...raw, text: readable(raw.text || "#2F3A2C", raw.bg, raw.card || raw.bg) };
   const root = document.documentElement;
   const light = brightness(t.bg) > 150;
   const accentIsLight = brightness(t.accent) > 140;
@@ -39,7 +69,9 @@ export function applyThemeVars(theme) {
   root.style.setProperty("--text", t.text);
   // On a light page a pale accent (peach, gold) is too faint for text, so text
   // and lines that used to be gold use a darker "ink" instead.
-  const accentInk = t.accentInk || (light && accentIsLight ? t.text : t.accent);
+  let accentInk = t.accentInk || (light && accentIsLight ? t.text : t.accent);
+  // Headings use this ink: keep it readable on the page and the cards too.
+  if (Math.min(contrast(accentInk, t.bg), contrast(accentInk, t.card || t.bg)) < 3) accentInk = t.text;
   root.style.setProperty("--accent-ink", accentInk);
   root.style.setProperty("--text-h", accentInk);
   root.style.setProperty("--on-accent", accentIsLight ? "#1d1d1b" : "#ffffff");
@@ -95,5 +127,6 @@ export async function initTheme() {
     const data = await res.json();
     if (data.success && data.theme) applyThemeVars(data.theme);
   } catch {
-     }
+    /* offline or server down: keep the default colours */
+  }
 }
