@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import { LanguageProvider } from "./i18n/LanguageContext.jsx"; // NEW: Hindi/English language support
-import BackgroundVideo from "./components/BackgroundVideo.jsx"; // device-local background video, painted behind every route
+import BackgroundVideo from "./components/BackgroundVideo.jsx";
+import StickerMagic from "./components/StickerMagic.jsx"; // tap a sticker: a calming line + a short gentle sound // device-local background video, painted behind every route
 import LandingPage from "./pages/LandingPage";
 import MindGuardApp from "./pages/MindGuardApp";
 import Dashboard from "./pages/Dashboard"; // NEW: personalized dashboard, shown right after login
@@ -30,6 +31,7 @@ export default function App() {
           whole app, and remounting it on every navigation would restart the
           video and re-read the blob from IndexedDB each time. */}
       <BackgroundVideo />
+      <StickerMagic />
       <Routes>
         <Route path="/" element={<LandingPage />} />
 
