@@ -79,6 +79,12 @@ if (t.backgroundImage && !videoBg) {
   document.body.style.removeProperty("background-attachment");
 }
 }
+// Back to the default look, e.g. after logout, so the next person on this
+// device doesn't see the previous student's colours.
+export function resetTheme() {
+  applyThemeVars(DEFAULT_THEME);
+}
+
 export async function initTheme() {
   applyThemeVars(DEFAULT_THEME);
   const token = localStorage.getItem("token");
