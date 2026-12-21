@@ -1,4 +1,5 @@
 import { encryptLocal, decryptLocal } from "./localCipher.js";
+import { resetTheme } from "./applyTheme.js";
 export const STORAGE_KEYS = {
   MOOD_HISTORY: "mental_health_mood_history",
   JOURNAL_ENTRIES: "mental_health_journal_entries",
@@ -66,6 +67,7 @@ export function clearAppStorage() {
   [...Object.values(STORAGE_KEYS), ...EXTRA_SENSITIVE_KEYS].forEach((k) =>
     localStorage.removeItem(k)
   );
+  resetTheme();
 }
 export function saveMood(e) {
   const h = loadMoodHistory();
