@@ -133,7 +133,7 @@ export default function LandingPage() {
             <div style={{ marginTop:36, display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:12 }}>
               {[
                 ["🛡", "feature.private.title", "feature.private.desc", C.moss],
-                ["🧠", "feature.therapist.title", "feature.therapist.desc", C.peach],
+                ["🤝", "feature.therapist.title", "feature.therapist.desc", C.peach],
                 ["🍃", "feature.daily.title", "feature.daily.desc", C.pistachio],
               ].map(([icon, title, desc, bg]) => (
                 <div key={title} style={{ background: bg, borderRadius:14, padding:'12px 12px' }}>
@@ -144,10 +144,6 @@ export default function LandingPage() {
               ))}
             </div>
 
-            <div style={{ marginTop:24, display:'flex', gap:40, borderTop:`1px solid ${C.line}`, paddingTop:16 }}>
-              <div><div style={{ fontSize:18, fontWeight:700, color: C.deep }}>98%</div><div style={{ fontSize:12, color: C.inkSoft }}>{t("stats.stress")}</div></div>
-              <div><div style={{ fontSize:18, fontWeight:700, color: C.deep }}>4.9/5</div><div style={{ fontSize:12, color: C.inkSoft }}>{t("stats.rating")}</div></div>
-            </div>
           </div>
 
           <div>
