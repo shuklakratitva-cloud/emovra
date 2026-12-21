@@ -15,7 +15,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import StudentChat from './StudentChat';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
-import PocsoNotice from './PocsoNotice.jsx';
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -118,7 +117,6 @@ export default function TalkToVolunteer({ lang: langProp }) {
     <div className="ttv">
       <h3>{t('ttv.title')}</h3>
       <p>{t('ttv.desc')}</p>
-      <PocsoNotice />
       <button className="ttv-btn" onClick={request} disabled={busy}>
         {busy ? t('ttv.asking') : t('ttv.button')}
       </button>

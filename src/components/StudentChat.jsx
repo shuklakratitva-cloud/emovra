@@ -11,7 +11,6 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
-import PocsoNotice from './PocsoNotice.jsx';
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -92,7 +91,6 @@ export default function StudentChat({ ticketId, onClose }) {
       </header>
 
       <p className="sc-note">{t('sc.notCounsellor', { who: who || t('sc.aVolunteer') })}</p>
-      <PocsoNotice />
 
       <div className="sc-log">
         {messages.map((m) =>
