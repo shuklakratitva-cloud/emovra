@@ -57,13 +57,10 @@ const COOLDOWN_SECONDS = 5;
 const SKIP = /-pin\.|-clip\.|tape\.|clothespin\./;
 
 // ---------- five gentle sounds, made in the browser (no audio files) ----------
-let current = null; // the sound playing now, so a new one can fade it out
-function out(ctx, volume = 0.18) {
-  if (current) {
-    try { current.gain.cancelScheduledValues(ctx.currentTime); current.gain.setTargetAtTime(0, ctx.currentTime, 0.08); } catch { /* already gone */ }
-  }
+// Each sticker has its own sound, and sounds from different stickers play
+// side by side (a little quieter, so two at once stay gentle).
+function out(ctx, volume = 0.14) {
   const g = ctx.createGain();
-  current = g;
   g.gain.setValueAtTime(0, ctx.currentTime);
   g.gain.linearRampToValueAtTime(volume, ctx.currentTime + 0.4);
   g.gain.setValueAtTime(volume, ctx.currentTime + SOUND_SECONDS - 1.2);
@@ -132,6 +129,14 @@ const SOUNDS = [
   },
 ];
 
+// Same sticker image -> same sound, every time.
+function soundFor(key) {
+  const src = key.split("|")[0];
+  let h = 0;
+  for (let k = 0; k < src.length; k++) h = (h * 31 + src.charCodeAt(k)) >>> 0;
+  return h % SOUNDS.length;
+}
+
 export default function StickerMagic() {
   const { lang } = useLanguage();
   const [line, setLine] = useState(null);
@@ -142,7 +147,6 @@ export default function StickerMagic() {
   const ctxRef = useRef(null);
   const busyUntil = useRef({}); // per sticker: when it may play again
   const lastLine = useRef(-1);
-  const lastSound = useRef(-1);
   const hideTimer = useRef(null);
   const soundOnRef = useRef(soundOn);
   const langRef = useRef(lang);
@@ -160,10 +164,7 @@ export default function StickerMagic() {
         if (!ctxRef.current) ctxRef.current = new AC();
         const ctx = ctxRef.current;
         if (ctx.state === "suspended") ctx.resume();
-        let i;
-        do { i = Math.floor(Math.random() * SOUNDS.length); } while (i === lastSound.current && SOUNDS.length > 1);
-        lastSound.current = i;
-        SOUNDS[i](ctx);
+        SOUNDS[soundFor(key)](ctx);
         busyUntil.current[key] = now + (SOUND_SECONDS + COOLDOWN_SECONDS) * 1000;
       } catch { /* no audio on this device: the line still shows */ }
     }
