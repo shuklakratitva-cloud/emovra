@@ -57,11 +57,11 @@ export default function ImpactDashboard({ token }) {
     >
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
         <h2 style={{ color: "var(--text-h)", margin: 0, fontSize: 18 }}>{t("impact.title")}</h2>
-        {note && <span style={{ fontSize: 11, color: "#666" }}>{note}</span>}
+        {note && <span style={{ fontSize: 11, color: "var(--muted)" }}>{note}</span>}
       </div>
 
       {loading ? (
-        <p style={{ color: "#666", marginTop: 12, fontSize: 13 }}>{t("impact.loading")}</p>
+        <p style={{ color: "var(--muted)", marginTop: 12, fontSize: 13 }}>{t("impact.loading")}</p>
       ) : (
         <>
           <div
@@ -88,7 +88,7 @@ export default function ImpactDashboard({ token }) {
   );
 }
 
-function StatTile({ label, value, accent = "#d4c5a0" }) {
+function StatTile({ label, value, accent = "var(--accent-ink)" }) {
   return (
     <div
       style={{
@@ -101,7 +101,7 @@ function StatTile({ label, value, accent = "#d4c5a0" }) {
       <div style={{ fontSize: 22, fontWeight: 800, color: accent, fontVariantNumeric: "tabular-nums" }}>
         {value ?? 0}
       </div>
-      <div style={{ fontSize: 11, color: "#999", marginTop: 2 }}>{label}</div>
+      <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>{label}</div>
     </div>
   );
 }
@@ -109,7 +109,7 @@ function StatTile({ label, value, accent = "#d4c5a0" }) {
 function DailyTrendChart({ data, t }) {
   if (!data || data.length === 0) {
     return (
-      <p style={{ color: "#666", fontSize: 13, marginTop: 16 }}>
+      <p style={{ color: "var(--muted)", fontSize: 13, marginTop: 16 }}>
         {t("impact.noActivity")}
       </p>
     );
@@ -123,7 +123,7 @@ function DailyTrendChart({ data, t }) {
 
   return (
     <div style={{ marginTop: 20 }}>
-      <div style={{ fontSize: 12, color: "#999", marginBottom: 6 }}>{t("impact.dailyTitle")}</div>
+      <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 6 }}>{t("impact.dailyTitle")}</div>
       <div style={{ overflowX: "auto" }}>
         <svg viewBox={`0 0 ${width} ${height}`} style={{ width: "100%", minWidth: width, height, display: "block" }}>
           <line
