@@ -1,18 +1,7 @@
 import { useRef, useState, useEffect } from "react";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 
-const PROMPTS = [
-  "Draw or describe what calm feels like to you.",
-  "Write a letter to yourself from a year in the future.",
-  "If your mood today was a weather forecast, what would it say?",
-  "Sketch or describe your happy place.",
-  "Write three words that describe today, then explain one of them.",
-  "Draw something that made you smile recently, even a small thing.",
-  "Write a message you'd want to hear on a hard day.",
-  "Draw the view from a window you know well.",
-  "Write about a small kindness someone showed you.",
-  "Draw how today felt, using only shapes and colour.",
-];
+const PROMPTS = Array.from({ length: 10 }, (_, i) => `creative.prompt${i}`);
 
 const CANVAS_BG = "#FFFDF6"; // light paper, to match the Emovra Garden theme
 const SWATCHES = ["#4F6B45", "#F2B48C", "#f87171", "#4ade80", "#60a5fa", "#2F3A2C"];

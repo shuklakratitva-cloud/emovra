@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 
 import { API_BASE as API } from "../config/api.js";
+import { useLanguage } from "../i18n/LanguageContext.jsx";
 
 // Aggregate, anonymized usage numbers for the admin panel - no names,
 // emails, or message content ever pass through here, just counts. Meant
 // to answer "is this actually being used / helping" for funding pitches
 // and competition reporting without exposing any individual student.
 export default function ImpactDashboard({ token }) {
+  const { t } = useLanguage();
   const [stats, setStats] = useState(null);
   const [note, setNote] = useState("");
   const [loading, setLoading] = useState(true);
@@ -25,10 +27,10 @@ export default function ImpactDashboard({ token }) {
           setStats(res.data.stats);
           setNote(res.data.retentionNote || "");
         } else {
-          setError("Could not load impact stats.");
+          setError(t("impact.loadError"));
         }
       } catch (err) {
-        if (!cancelled) setError(err.response?.data?.message || "Could not load impact stats.");
+        if (!cancelled) setError(err.response?.data?.message || t("impact.loadError"));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -54,12 +56,12 @@ export default function ImpactDashboard({ token }) {
       }}
     >
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-        <h2 style={{ color: "var(--text-h)", margin: 0, fontSize: 18 }}>📊 Impact Overview</h2>
+        <h2 style={{ color: "var(--text-h)", margin: 0, fontSize: 18 }}>{t("impact.title")}</h2>
         {note && <span style={{ fontSize: 11, color: "#666" }}>{note}</span>}
       </div>
 
       {loading ? (
-        <p style={{ color: "#666", marginTop: 12, fontSize: 13 }}>Loading...</p>
+        <p style={{ color: "#666", marginTop: 12, fontSize: 13 }}>{t("impact.loading")}</p>
       ) : (
         <>
           <div
@@ -70,16 +72,16 @@ export default function ImpactDashboard({ token }) {
               marginTop: 16,
             }}
           >
-            <StatTile label="Registered students" value={stats.totalUsers} />
-            <StatTile label="Check-ins (30 days)" value={stats.checkIns30d} />
-            <StatTile label="Check-ins (7 days)" value={stats.checkIns7d} />
-            <StatTile label="Active students (30 days)" value={stats.activeUsers30d} />
-            <StatTile label="Active students (7 days)" value={stats.activeUsers7d} />
-            <StatTile label="RED alerts (30 days)" value={stats.redAlerts30d} accent="#ef4444" />
-            <StatTile label="ORANGE alerts (30 days)" value={stats.orangeAlerts30d} accent="#fb923c" />
+            <StatTile label={t("impact.registered")} value={stats.totalUsers} />
+            <StatTile label={t("impact.checkins30")} value={stats.checkIns30d} />
+            <StatTile label={t("impact.checkins7")} value={stats.checkIns7d} />
+            <StatTile label={t("impact.active30")} value={stats.activeUsers30d} />
+            <StatTile label={t("impact.active7")} value={stats.activeUsers7d} />
+            <StatTile label={t("impact.red30")} value={stats.redAlerts30d} accent="#ef4444" />
+            <StatTile label={t("impact.orange30")} value={stats.orangeAlerts30d} accent="#fb923c" />
           </div>
 
-          <DailyTrendChart data={stats.dailyTrend} />
+          <DailyTrendChart data={stats.dailyTrend} t={t} />
         </>
       )}
     </div>
@@ -104,11 +106,11 @@ function StatTile({ label, value, accent = "#d4c5a0" }) {
   );
 }
 
-function DailyTrendChart({ data }) {
+function DailyTrendChart({ data, t }) {
   if (!data || data.length === 0) {
     return (
       <p style={{ color: "#666", fontSize: 13, marginTop: 16 }}>
-        No check-in activity in the last 30 days yet.
+        {t("impact.noActivity")}
       </p>
     );
   }
@@ -121,7 +123,7 @@ function DailyTrendChart({ data }) {
 
   return (
     <div style={{ marginTop: 20 }}>
-      <div style={{ fontSize: 12, color: "#999", marginBottom: 6 }}>Daily check-ins, last 30 days</div>
+      <div style={{ fontSize: 12, color: "#999", marginBottom: 6 }}>{t("impact.dailyTitle")}</div>
       <div style={{ overflowX: "auto" }}>
         <svg viewBox={`0 0 ${width} ${height}`} style={{ width: "100%", minWidth: width, height, display: "block" }}>
           <line
@@ -145,7 +147,7 @@ function DailyTrendChart({ data }) {
                 rx={2}
                 fill="var(--text-h)"
               >
-                <title>{`${d.date}: ${d.count} check-in${d.count === 1 ? "" : "s"}`}</title>
+                <title>{d.count === 1 ? t("impact.barOne", { date: d.date }) : t("impact.barMany", { date: d.date, n: d.count })}</title>
               </rect>
             );
           })}
