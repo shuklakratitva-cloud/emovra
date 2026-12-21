@@ -19,7 +19,7 @@ export const translations = {
 
     "hero.title1": "Your Mental Wellness",
     "hero.title2": "Understood",
-    "hero.subtitle": "Evidence-based mindfulness and mental resilience, designed for calm. Private, secure, and scientifically guided to help you find clarity, balance, and peace each day.",
+    "hero.subtitle": "Simple mindfulness and check-in tools to help you feel a little calmer. Private and secure, made to help you find clarity, balance and peace each day.",
     "hero.begin": "Begin Your Journey",
     "hero.learnMore": "Learn More →",
 
@@ -47,7 +47,7 @@ export const translations = {
     "features.sos.desc": "Helplines like Tele-MANAS and Kiran are always one tap away.",
 
     "science.tag": "02 — Science",
-    "science.title": "Evidence-based, not trends.",
+    "science.title": "Simple ideas, gently used.",
     "science.desc": "Draws on ideas from CBT and mindfulness research.",
 
     "journal.tag": "03 — Journal",
@@ -1117,7 +1117,7 @@ export const translations = {
 
     "hero.title1": "आपकी मानसिक सेहत,",
     "hero.title2": "समझी गई",
-    "hero.subtitle": "साक्ष्य-आधारित माइंडफुलनेस और मानसिक लचीलापन, शांति के लिए डिज़ाइन किया गया। निजी, सुरक्षित, और वैज्ञानिक रूप से निर्देशित ताकि आप हर दिन स्पष्टता, संतुलन और शांति पा सकें।",
+    "hero.subtitle": "सरल माइंडफुलनेस और चेक-इन टूल, जो आपको थोड़ा शांत महसूस करने में मदद करें। निजी और सुरक्षित, ताकि आप हर दिन स्पष्टता, संतुलन और शांति पा सकें।",
     "hero.begin": "अपनी यात्रा शुरू करें",
     "hero.learnMore": "और जानें →",
 
@@ -1145,7 +1145,7 @@ export const translations = {
     "features.sos.desc": "टेली-मानस और किरण जैसी हेल्पलाइन हमेशा एक टैप दूर हैं।",
 
     "science.tag": "02 — विज्ञान",
-    "science.title": "साक्ष्य-आधारित, ट्रेंड नहीं।",
+    "science.title": "सरल विचार, सहजता से।",
     "science.desc": "CBT और माइंडफुलनेस रिसर्च के विचारों पर आधारित।",
 
     "journal.tag": "03 — जर्नल",
