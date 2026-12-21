@@ -20,6 +20,7 @@ const getConsent = () => {
 };
 
 import { API_BASE } from "../config/api.js";
+import { initTheme } from "../utils/applyTheme.js";
 const BASE_URL = `${API_BASE}/auth`;
 
 const GOOGLE_CLIENT_ID = "992525447470-niu0jm6nnqoqdam751qe2pa6ge6slpsq.apps.googleusercontent.com";
@@ -70,6 +71,7 @@ export default function Auth({ onAuth }) {
       }
 
       localStorage.setItem("token", res.data.token);
+      initTheme(); // load this student's saved colours now, not only on the next page reload
       localStorage.setItem("user", JSON.stringify(res.data.user));
       onAuth(res.data.user);
       navigate("/dashboard");
@@ -166,6 +168,7 @@ export default function Auth({ onAuth }) {
 
       const res = await axios.post(url, payload);
       localStorage.setItem("token", res.data.token);
+      initTheme(); // load this student's saved colours now, not only on the next page reload
       localStorage.setItem("user", JSON.stringify(res.data.user));
       onAuth(res.data.user);
       navigate("/dashboard");
