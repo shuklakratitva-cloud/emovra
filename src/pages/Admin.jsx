@@ -116,21 +116,21 @@ export default function Admin() {
   if (error) return <div style={{ padding: 40 }}><h2 style={{ color: "red" }}>{error}</h2><button onClick={() => { localStorage.clear(); window.location.href = "/app"; }}>Logout & Login Again</button></div>;
 
   return (
-    <div style={{ padding: 20, maxWidth: 1000, margin: "0 auto", minHeight: "100vh", background: "#0a0a0c", color: "#e8dcc6" }}>
-      <h1 style={{ color: "#d4c5a0" }}>Admin Panel - {filter === "emotional_abuse" ? "EMOTIONAL ABUSE" : filter === "school_emotional_abuse" ? "SCHOOL ABUSE" : filter === "self_harm" ? "SELF-HARM" : filter === "RED" ? "RED" : filter === "ORANGE" ? "ORANGE" : "ALL ALERTS"} ({filteredReds.length})</h1>
-      <p style={{ color: "#666" }}>Abuse cases show full message content for review. Regular RED/ORANGE alerts show user info only - message content stays private. Sorted by most recent first.</p>
+    <div style={{ padding: 20, maxWidth: 1000, margin: "0 auto", minHeight: "100vh", background: "#F6F3E1", color: "#2F3A2C" }}>
+      <h1 style={{ color: "#3A5230", fontFamily: "'Instrument Serif', Georgia, serif", fontWeight: 400 }}>Admin Panel - {filter === "emotional_abuse" ? "EMOTIONAL ABUSE" : filter === "school_emotional_abuse" ? "SCHOOL ABUSE" : filter === "self_harm" ? "SELF-HARM" : filter === "RED" ? "RED" : filter === "ORANGE" ? "ORANGE" : "ALL ALERTS"} ({filteredReds.length})</h1>
+      <p style={{ color: "#5B6656" }}>Abuse cases show full message content for review. Regular RED/ORANGE alerts show user info only - message content stays private. Sorted by most recent first.</p>
 
       <ImpactDashboard token={token} />
 
             <div style={{ display: "flex", gap: 10, marginTop: 20, flexWrap: "wrap" }}>
-        <button onClick={() => setFilter("all")} style={{ padding: "8px 16px", borderRadius: 20, border: "0.5px solid #d4c5a0", background: filter === "all" ? "#d4c5a0" : "transparent", color: filter === "all" ? "#000" : "#d4c5a0", cursor: "pointer", fontWeight: 700 }}>All ({counts.all})</button>
-        <button onClick={() => setFilter("self_harm")} style={{ padding: "8px 16px", borderRadius: 20, border: "0.5px solid #ef4444", background: filter === "self_harm" ? "#ef4444" : "transparent", color: filter === "self_harm" ? "#fff" : "#fca5a5", cursor: "pointer", fontWeight: 700 }}>🚨 Self-Harm ({counts.self_harm})</button>
-        <button onClick={() => setFilter("emotional_abuse")} style={{ padding: "8px 16px", borderRadius: 20, border: "0.5px solid #fb923c", background: filter === "emotional_abuse" ? "#fb923c" : "transparent", color: filter === "emotional_abuse" ? "#000" : "#fb923c", cursor: "pointer", fontWeight: 700 }}>⚠️ Emotional Abuse ({counts.emotional_abuse})</button>
-        <button onClick={() => setFilter("school_emotional_abuse")} style={{ padding: "8px 16px", borderRadius: 20, border: "0.5px solid #60a5fa", background: filter === "school_emotional_abuse" ? "#60a5fa" : "transparent", color: filter === "school_emotional_abuse" ? "#000" : "#60a5fa", cursor: "pointer", fontWeight: 700 }}>🏫 School Abuse ({counts.school_emotional_abuse})</button>
-        <button onClick={() => setFilter("ORANGE")} style={{ padding: "8px 16px", borderRadius: 20, border: "0.5px solid #f59e0b", background: filter === "ORANGE" ? "rgba(251,146,60,0.2)" : "transparent", color: "#fbbf24", cursor: "pointer", fontWeight: 700 }}>ORANGE ({counts.ORANGE})</button>
+        <button onClick={() => setFilter("all")} style={{ padding: "8px 16px", borderRadius: 20, border: "1px solid #3A5230", background: filter === "all" ? "#3A5230" : "transparent", color: filter === "all" ? "#FFFDF6" : "#3A5230", cursor: "pointer", fontWeight: 700 }}>All ({counts.all})</button>
+        <button onClick={() => setFilter("self_harm")} style={{ padding: "8px 16px", borderRadius: 20, border: "1px solid #B42318", background: filter === "self_harm" ? "#B42318" : "transparent", color: filter === "self_harm" ? "#fff" : "#B42318", cursor: "pointer", fontWeight: 700 }}>🚨 Self-Harm ({counts.self_harm})</button>
+        <button onClick={() => setFilter("emotional_abuse")} style={{ padding: "8px 16px", borderRadius: 20, border: "1px solid #C2410C", background: filter === "emotional_abuse" ? "#C2410C" : "transparent", color: filter === "emotional_abuse" ? "#fff" : "#C2410C", cursor: "pointer", fontWeight: 700 }}>⚠️ Emotional Abuse ({counts.emotional_abuse})</button>
+        <button onClick={() => setFilter("school_emotional_abuse")} style={{ padding: "8px 16px", borderRadius: 20, border: "1px solid #1D4ED8", background: filter === "school_emotional_abuse" ? "#1D4ED8" : "transparent", color: filter === "school_emotional_abuse" ? "#fff" : "#1D4ED8", cursor: "pointer", fontWeight: 700 }}>🏫 School Abuse ({counts.school_emotional_abuse})</button>
+        <button onClick={() => setFilter("ORANGE")} style={{ padding: "8px 16px", borderRadius: 20, border: "1px solid #A3500B", background: filter === "ORANGE" ? "#A3500B" : "transparent", color: filter === "ORANGE" ? "#fff" : "#A3500B", cursor: "pointer", fontWeight: 700 }}>ORANGE ({counts.ORANGE})</button>
       </div>
 
-      {filteredReds.length === 0 && <div style={{ background: "rgba(18,18,20,0.95)", padding: 30, borderRadius: 12, marginTop: 20, textAlign: "center", border: "0.5px solid rgba(212,197,160,0.18)" }}>No alerts in {filter} category. Try "my boyfriend beats me" or "i want to die" in main app to test.</div>}
+      {filteredReds.length === 0 && <div style={{ background: "#FFFFFF", color: "#5B6656", padding: 30, borderRadius: 14, marginTop: 20, textAlign: "center", border: "1px solid #CCCEB0" }}>No alerts in {filter} category. Try "my boyfriend beats me" or "i want to die" in main app to test.</div>}
 
       {filteredReds.map((entry) => {
         const userData = entry.userId || entry.user || {};
@@ -154,7 +154,7 @@ export default function Admin() {
         const dialablePhone = getDialablePhone(phone, countryCode);
 
         return (
-          <div key={entry._id} style={{ background: "rgba(18,18,20,0.95)", border: isSchoolAbuse ? "2px solid #60a5fa" : isAbuse ? "2px solid #fb923c" : "2px solid #ef4444", borderRadius: 12, padding: 16, marginTop: 15 }}>
+          <div key={entry._id} style={{ background: "#FFFFFF", border: "1px solid #CCCEB0", borderLeft: isSchoolAbuse ? "6px solid #1D4ED8" : isAbuse ? "6px solid #C2410C" : "6px solid #B42318", borderRadius: 14, boxShadow: "0 4px 0 #B5C0A2", padding: 16, marginTop: 15 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <b style={{ fontSize: 16 }}>{name} {age ? `(${age}y)` : ""}</b>
               <div style={{ display: "flex", gap: 8 }}>
@@ -163,13 +163,13 @@ export default function Admin() {
               </div>
             </div>
 
-            <div style={{ fontSize: 13, color: "#999", marginTop: 4 }}>
+            <div style={{ fontSize: 13, color: "#5B6656", marginTop: 4 }}>
               📧 {email} | 🕒 {date} {countryCode ? `| 🌍 ${countryCode}` : ""} | Cat: {category}
             </div>
 
-            <div style={{ marginTop: 10, fontSize: 14, background: "#141416", padding: 10, borderRadius: 8, border: "0.5px solid rgba(212,197,160,0.12)" }}>
+            <div style={{ marginTop: 10, fontSize: 14, background: "#F6F3E1", padding: 10, borderRadius: 8, border: "1px solid #E9E4BF" }}>
               {textHidden ? (
-                <div style={{ color: "#888", fontStyle: "italic" }}>🔒 Message content stays private for non-abuse alerts - user info shown so you can check in if needed, but the actual message isn't casually readable here.</div>
+                <div style={{ color: "#5B6656", fontStyle: "italic" }}>🔒 Message content stays private for non-abuse alerts - user info shown so you can check in if needed, but the actual message isn't casually readable here.</div>
               ) : (
                 <div><b>Message:</b> "{text}"</div>
               )}
@@ -194,7 +194,7 @@ export default function Admin() {
               ) : (
                 <span style={{ background: "#fef2f2", color: "#dc2626", padding: "10px", borderRadius: 8, fontSize: 13 }}>⚠ No emergency phone - user registered before fix</span>
               )}
-              <button onClick={() => navigator.clipboard.writeText(textHidden ? `User: ${name} (${email})\nPhone: ${phone}` : `User: ${name} (${email})\nMessage: ${text}\nPhone: ${phone}`)} style={{ background: "#1f2937", color: "white", padding: "10px 12px", border: "none", borderRadius: 8, cursor: "pointer" }}>📋 Copy</button>
+              <button onClick={() => navigator.clipboard.writeText(textHidden ? `User: ${name} (${email})\nPhone: ${phone}` : `User: ${name} (${email})\nMessage: ${text}\nPhone: ${phone}`)} style={{ background: "#3A5230", color: "white", padding: "10px 12px", border: "none", borderRadius: 8, cursor: "pointer" }}>📋 Copy</button>
             </div>
           </div>
         );
