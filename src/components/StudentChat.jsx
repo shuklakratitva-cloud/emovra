@@ -10,6 +10,8 @@
  */
 
 import { useEffect, useRef, useState, useCallback } from 'react';
+import { useLanguage } from '../i18n/LanguageContext.jsx';
+import PocsoNotice from './PocsoNotice.jsx';
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -31,8 +33,9 @@ async function call(path, options = {}) {
 }
 
 export default function StudentChat({ ticketId, onClose }) {
+  const { t } = useLanguage();
   const [messages, setMessages] = useState([]);
-  const [who, setWho] = useState('A volunteer');
+  const [who, setWho] = useState('');
   const [closed, setClosed] = useState(false);
   const [draft, setDraft] = useState('');
   const [err, setErr] = useState('');
@@ -42,7 +45,7 @@ export default function StudentChat({ ticketId, onClose }) {
     try {
       const r = await call(`/${ticketId}`);
       setMessages(r.messages);
-      setWho(r.volunteerName || 'A volunteer');
+      setWho(r.volunteerName || '');
       setClosed(r.closed);
       setErr('');
     } catch (e) {
@@ -79,16 +82,17 @@ export default function StudentChat({ ticketId, onClose }) {
   return (
     <div className="sc">
       <header>
-        <strong>{who}</strong>
-        <span>a trained student volunteer</span>
+        <strong>{who || t('sc.aVolunteer')}</strong>
+        <span>{t('sc.trained')}</span>
         {onClose && (
-          <button onClick={onClose} aria-label="Close">
+          <button onClick={onClose} aria-label={t('sc.close')}>
             ×
           </button>
         )}
       </header>
 
-      <p className="sc-note">{who} is a student volunteer, not a counsellor.</p>
+      <p className="sc-note">{t('sc.notCounsellor', { who: who || t('sc.aVolunteer') })}</p>
+      <PocsoNotice />
 
       <div className="sc-log">
         {messages.map((m) =>
@@ -113,7 +117,7 @@ export default function StudentChat({ ticketId, onClose }) {
 
       {closed ? (
         <p className="sc-closed">
-          This conversation has ended.
+          {t('sc.ended')}
         </p>
       ) : (
         <form className="sc-box" onSubmit={send}>
@@ -121,13 +125,13 @@ export default function StudentChat({ ticketId, onClose }) {
             rows={2}
             value={draft}
             maxLength={2000}
-            placeholder="Write a message"
+            placeholder={t('sc.placeholder')}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) send(e);
             }}
           />
-          <button disabled={!draft.trim()}>Send</button>
+          <button disabled={!draft.trim()}>{t('sc.send')}</button>
         </form>
       )}
     </div>

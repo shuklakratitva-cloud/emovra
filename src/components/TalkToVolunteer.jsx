@@ -14,6 +14,8 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import StudentChat from './StudentChat';
+import { useLanguage } from '../i18n/LanguageContext.jsx';
+import PocsoNotice from './PocsoNotice.jsx';
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -31,7 +33,9 @@ async function call(path, options = {}) {
   return body;
 }
 
-export default function TalkToVolunteer({ lang = 'en' }) {
+export default function TalkToVolunteer({ lang: langProp }) {
+  const { t, lang: appLang } = useLanguage();
+  const lang = langProp || appLang || 'en';
   const [ticket, setTicket] = useState(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -92,17 +96,17 @@ export default function TalkToVolunteer({ lang = 'en' }) {
     return (
       <div className="ttv ttv-waiting">
         <div className="ttv-dot" />
-        <h3>Waiting for a volunteer</h3>
+        <h3>{t('ttv.waitingTitle')}</h3>
         <p>
           {ticket.ahead > 0
-            ? `${ticket.ahead} ${ticket.ahead === 1 ? 'person is' : 'people are'} ahead of you.`
-            : 'You are next.'}
+            ? (ticket.ahead === 1 ? t('ttv.aheadOne') : t('ttv.aheadMany', { n: ticket.ahead }))
+            : t('ttv.youAreNext')}
         </p>
         <p className="ttv-small">
-          Volunteers are students, so this is not instant.
+          {t('ttv.notInstant')}
         </p>
         <button className="ttv-ghost" onClick={cancel}>
-          Cancel
+          {t('ttv.cancel')}
         </button>
         {err && <p className="ttv-err">{err}</p>}
       </div>
@@ -112,13 +116,11 @@ export default function TalkToVolunteer({ lang = 'en' }) {
   // ---- nothing yet
   return (
     <div className="ttv">
-      <h3>Want to talk to someone?</h3>
-      <p>
-        A trained student volunteer can talk with you here. They are not a
-        counsellor and they will not know who you are.
-      </p>
+      <h3>{t('ttv.title')}</h3>
+      <p>{t('ttv.desc')}</p>
+      <PocsoNotice />
       <button className="ttv-btn" onClick={request} disabled={busy}>
-        {busy ? 'Asking…' : 'Talk to a volunteer'}
+        {busy ? t('ttv.asking') : t('ttv.button')}
       </button>
       {err && <p className="ttv-err">{err}</p>}
     </div>

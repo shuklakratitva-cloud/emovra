@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { analyzeRisk } from "../utils/analyzeRisk.js";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
+import PocsoNotice from "./PocsoNotice.jsx";
 import { getMicErrorKey } from "../utils/micError.js";
 
 import { API_BASE as API } from "../config/api.js";
@@ -291,6 +292,7 @@ export default function VoiceToneAnalyzer({ onResult, token }) {
       <p style={{ fontSize: 12, opacity: 0.7, margin: "6px 0" }}>
         {t("voiceToneAnalyzer.subtitle")}
       </p>
+      <PocsoNotice style={{ marginTop: 6 }} />
       {error && (
         <div
           style={{

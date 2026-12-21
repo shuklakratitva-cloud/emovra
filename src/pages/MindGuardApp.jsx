@@ -1,5 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from "react";
 import { getAppLook } from "../utils/appLook.js";
+import PocsoNotice from "../components/PocsoNotice.jsx";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 import LanguageToggle from "../components/LanguageToggle.jsx";
@@ -169,19 +170,19 @@ export default function MindGuardApp() {
       const data = await res.json();
       setVerifyMsg(
         data.devMode
-          ? `Email sending isn't set up yet - your code is ${data.otp}`
-          : data.message || "Code sent - check your inbox."
+          ? t("verify.devCode", { otp: data.otp })
+          : data.message || t("verify.sent")
       );
       setVerifyOpen(true);
     } catch {
-      setVerifyMsg("Could not send code - try again.");
+      setVerifyMsg(t("verify.sendFailed"));
     }
     setVerifyLoading(false);
   }
 
   async function confirmVerifyEmail() {
     if (!verifyCode.trim()) {
-      setVerifyMsg("Enter the code.");
+      setVerifyMsg(t("verify.enterCode"));
       return;
     }
     setVerifyLoading(true);
@@ -198,10 +199,10 @@ export default function MindGuardApp() {
         setUser(updatedUser);
         localStorage.setItem("user", JSON.stringify(updatedUser));
       } else {
-        setVerifyMsg(data.msg || "Invalid code.");
+        setVerifyMsg(data.msg || t("verify.invalid"));
       }
     } catch {
-      setVerifyMsg("Something went wrong - try again.");
+      setVerifyMsg(t("verify.error"));
     }
     setVerifyLoading(false);
   }
@@ -885,10 +886,9 @@ export default function MindGuardApp() {
           }}
         >
           <div style={{ fontSize: 44 }}>📧</div>
-          <h2 style={{ color: "var(--text-h)", marginTop: 10 }}>Verify your email</h2>
+          <h2 style={{ color: "var(--text-h)", marginTop: 10 }}>{t("verify.title")}</h2>
           <p style={{ fontSize: 13, opacity: 0.7, marginTop: 8, lineHeight: 1.6 }}>
-            One last step before you get started - this happens right after signup. We'll send a
-            code to <b>{user.email}</b>.
+            {t("verify.intro")} <b>{user.email}</b>.
           </p>
 
           {!verifyOpen ? (
@@ -906,7 +906,7 @@ export default function MindGuardApp() {
                 cursor: "pointer",
               }}
             >
-              {verifyLoading ? "Sending..." : "Send verification code"}
+              {verifyLoading ? t("verify.sending") : t("verify.send")}
             </button>
           ) : (
             <div style={{ marginTop: 20, textAlign: "left" }}>
@@ -914,13 +914,13 @@ export default function MindGuardApp() {
                 {verifyMsg}
               </div>
               <div style={{ fontSize: 11, opacity: 0.6, marginBottom: 12 }}>
-                Don't see it? Check your spam/junk folder too - the code can end up there.
+                {t("verify.spam")}
               </div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <input
                   value={verifyCode}
                   onChange={(e) => setVerifyCode(e.target.value)}
-                  placeholder="6-digit code"
+                  placeholder={t("verify.placeholder")}
                   style={{
                     flex: 1,
                     minWidth: 140,
@@ -945,7 +945,7 @@ export default function MindGuardApp() {
                     fontSize: 13,
                   }}
                 >
-                  Confirm
+                  {t("verify.confirm")}
                 </button>
               </div>
               <button
@@ -962,7 +962,7 @@ export default function MindGuardApp() {
                   fontSize: 11,
                 }}
               >
-                Resend code
+                {t("verify.resend")}
               </button>
             </div>
           )}
@@ -981,7 +981,7 @@ export default function MindGuardApp() {
               textDecoration: "underline",
             }}
           >
-            Log out
+            {t("verify.logout")}
           </button>
         </div>
       </div>
@@ -1190,7 +1190,9 @@ export default function MindGuardApp() {
           .mg-look-pinboard .mg-btn-speak{background:#E7CFB8!important;transform:rotate(-1.5deg)}
           .mg-look-pinboard .mg-btn-clear{background:#D9BF96!important;transform:rotate(1.5deg)}
           /* Pinboard top: one calm strip of kraft paper above the cork, tabs as straight paper labels. */
-          .mg-look-pinboard .mg-header{background:#EADBC0!important;background-image:none!important;border-bottom:3px solid #B8956A!important;box-shadow:0 4px 10px rgba(0,0,0,.12);--text-h:#2F3A2C;--text:#2F3A2C;--accent-ink:#2F3A2C}
+          .mg-look-pinboard .mg-header{background-color:#C9A77C!important;background-image:radial-gradient(rgba(90,60,30,.25) 1px,transparent 1.5px),radial-gradient(rgba(255,240,210,.25) 1px,transparent 1.5px)!important;background-size:9px 9px,13px 13px!important;background-position:0 0,4px 6px!important;border-bottom:none!important;box-shadow:none!important;--text-h:#2F3A2C;--text:#2F3A2C;--accent-ink:#2F3A2C}
+          .mg-look-pinboard .mg-header > div:first-child{border-bottom-color:rgba(47,58,44,.18)!important}
+          .mg-look-pinboard .mg-hi{color:#2F3A2C!important;opacity:.85!important}
           .mg-look-pinboard .mg-header button:not(.mg-tab-pill){background:#FFFDF6!important;border:1px solid rgba(47,58,44,.25)!important;border-radius:999px!important}
           .mg-look-pinboard .mg-tab-pill{border-radius:6px 6px 2px 2px!important;border:none!important;background:#FFFDF6!important;color:#2F3A2C!important;box-shadow:0 2px 0 rgba(0,0,0,.12)!important;transform:none!important}
           .mg-look-pinboard .mg-tab-pill[style*="rotate(-1.5deg)"]{background:#F2B48C!important;box-shadow:0 2px 0 #B8956A!important;font-weight:800!important}
@@ -1285,6 +1287,7 @@ export default function MindGuardApp() {
                 }}
               >
                 <h3 style={{ margin: "0 0 12px 0", color: "var(--text)" }}>
+                <PocsoNotice />
                   {t("checkin.howAreYouFeeling")}
                 </h3>
                 <textarea
