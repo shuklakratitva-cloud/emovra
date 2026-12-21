@@ -32,6 +32,7 @@ export function applyThemeVars(theme) {
   const light = brightness(t.bg) > 150;
   const accentIsLight = brightness(t.accent) > 140;
   root.dataset.themeTone = light ? "light" : "dark";
+  root.dataset.themeId = t.id || "custom";
   root.style.setProperty("--bg", t.bg);
   root.style.setProperty("--card-bg", t.card);
   root.style.setProperty("--accent", t.accent);
