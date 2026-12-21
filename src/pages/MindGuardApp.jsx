@@ -1,6 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from "react";
 import { getAppLook } from "../utils/appLook.js";
-import PocsoNotice from "../components/PocsoNotice.jsx";
+import VolunteerBubble from "../components/VolunteerBubble.jsx";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 import LanguageToggle from "../components/LanguageToggle.jsx";
@@ -1013,6 +1013,7 @@ export default function MindGuardApp() {
           color: "var(--text)",
         }}
       >
+        <VolunteerBubble raised={look === "cozy"} />
         <div className="mg-header"
           style={{
             position: "sticky",
@@ -1287,7 +1288,6 @@ export default function MindGuardApp() {
                 }}
               >
                 <h3 style={{ margin: "0 0 12px 0", color: "var(--text)" }}>
-                <PocsoNotice />
                   {t("checkin.howAreYouFeeling")}
                 </h3>
                 <textarea

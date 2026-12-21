@@ -68,14 +68,14 @@ footer { background: var(--card-bg); border-top: 1px solid var(--border); margin
   background: var(--card-bg, #fff);
   border: 1px solid var(--border, rgba(47,58,44,0.14));
   box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent-ink, #3A5230) 16%, transparent);
-  border-radius: 18px;
-  padding: 22px;
-  max-width: 460px;
+  border-radius: 14px;
+  padding: 14px 16px;
+  max-width: 380px;
   color: var(--text, #2F3A2C);
   font-family: inherit;
 }
-.ttv h3 { margin: 0 0 8px; font-size: 19px; color: var(--text, #2F3A2C); }
-.ttv p { margin: 0 0 14px; font-size: 14.5px; line-height: 1.5; color: var(--muted, #5B6656); }
+.ttv h3 { margin: 0 0 4px; font-size: 15.5px; color: var(--text, #2F3A2C); }
+.ttv p { margin: 0 0 10px; font-size: 12.5px; line-height: 1.45; color: var(--muted, #5B6656); }
 .ttv b { color: var(--accent-ink, #3A5230); }
 
 .ttv-btn {
@@ -83,12 +83,12 @@ footer { background: var(--card-bg); border-top: 1px solid var(--border); margin
   border: none;
   font: inherit;
   font-weight: 700;
-  font-size: 16px;
+  font-size: 13.5px;
   background: var(--accent, #F2B48C);
   color: var(--on-accent, #2F3A2C);
-  border-radius: 12px;
-  padding: 14px 18px;
-  width: 100%;
+  border-radius: 999px;
+  padding: 9px 18px;
+  width: auto;
   cursor: pointer;
 }
 .ttv-btn:hover { filter: brightness(1.06); }

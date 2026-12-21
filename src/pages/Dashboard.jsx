@@ -1,4 +1,5 @@
-import TalkToVolunteer from "../components/TalkToVolunteer";
+import VolunteerBubble from "../components/VolunteerBubble.jsx";
+import { getAppLook } from "../utils/appLook.js";
 import { useEffect, useState, useRef, lazy, Suspense } from "react";
 import { useNavigate, useLocation, Routes, Route } from "react-router-dom";
 import {
@@ -261,6 +262,27 @@ export default function Dashboard() {
     <div style={{ minHeight: "100vh", background: "var(--bg)", backgroundImage: "var(--bg-image, none)", backgroundSize: "cover", backgroundPosition: "center", backgroundAttachment: "fixed", color: "var(--text)", fontFamily: "Inter, sans-serif" }}>
       <style>{`
         .ev-shell { display: flex; min-height: 100vh; }
+        /* Looks chosen in Settings (same choice as the main app). Basic keeps the student's own theme. */
+        html:not([data-bg-image="1"]) .ev-look-journal { background-color: #3A5230; background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.2px); background-size: 18px 18px; }
+        .ev-look-journal .ev-sidebar, .ev-look-journal .ev-topbar { --text-h: #FFFDF6; --muted: #E9E4BF; --text: #FFFDF6; }
+        .ev-look-journal .ev-sidebar { border-right-color: rgba(233,228,191,.25); }
+        .ev-look-journal .ev-topbar h1, .ev-look-journal .ev-logo { color: #FFFDF6; }
+        .ev-look-journal .ev-nav-item { color: #E9E4BF; }
+        .ev-look-journal .ev-nav-item.active { background: rgba(255,253,246,.14); border-color: rgba(233,228,191,.45); }
+        .ev-look-journal .ev-card { --card-bg: #FFFDF6; --text-h: #2F3A2C; --text: #2F3A2C; --muted: #5B6656; background: #FFFDF6 !important; border: none; border-radius: 6px 18px 18px 6px; box-shadow: 0 14px 28px rgba(0,0,0,.28); background-image: linear-gradient(90deg, transparent 14px, #f2b8b0 14px, #f2b8b0 16px, transparent 16px) !important; padding-left: 30px; color: #2F3A2C; }
+        .ev-look-journal .ev-card-title, .ev-look-journal .ev-card h3 { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; font-size: 1.25em; }
+        html:not([data-bg-image="1"]) .ev-look-cozy { background-color: #E9E4BF; }
+        .ev-look-cozy .ev-card { --card-bg: #FFFFFF; background: #FFFFFF !important; border: none; border-radius: 28px; box-shadow: 0 8px 0 #B5C0A2; }
+        .ev-look-cozy .ev-nav-item.active { background: #3A5230; color: #FFFDF6; border-color: #3A5230; }
+        .ev-look-cozy .ev-card-title, .ev-look-cozy .ev-card h3 { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 1.3em; }
+        html:not([data-bg-image="1"]) .ev-look-pinboard { background-color: #C9A77C; background-image: radial-gradient(rgba(90,60,30,.25) 1px, transparent 1.5px), radial-gradient(rgba(255,240,210,.25) 1px, transparent 1.5px); background-size: 9px 9px, 13px 13px; background-position: 0 0, 4px 6px; }
+        .ev-look-pinboard .ev-sidebar, .ev-look-pinboard .ev-topbar { --text-h: #2F3A2C; --muted: #3d4a38; --text: #2F3A2C; }
+        .ev-look-pinboard .ev-sidebar { border-right-color: rgba(47,58,44,.18); }
+        .ev-look-pinboard .ev-nav-item.active { background: #FBF3D5; border-color: transparent; box-shadow: 1px 2px 0 rgba(0,0,0,.15); }
+        .ev-look-pinboard .ev-card { --card-bg: #FBF3D5; --text-h: #2F3A2C; --text: #2F3A2C; --muted: #5B6656; background: #FBF3D5 !important; border: none; border-radius: 3px; box-shadow: 3px 8px 16px rgba(0,0,0,.25); color: #2F3A2C; }
+        .ev-look-pinboard .ev-bento-row > .ev-card:nth-child(odd) { transform: rotate(-.6deg); }
+        .ev-look-pinboard .ev-bento-row > .ev-card:nth-child(even) { transform: rotate(.6deg); }
+        .ev-look-pinboard .ev-card-title, .ev-look-pinboard .ev-card h3 { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; font-size: 1.25em; }
         .ev-sidebar {
           width: 230px; flex-shrink: 0; padding: 22px 16px;
           border-right: 0.5px solid color-mix(in srgb, var(--accent-ink) 18%, transparent);
@@ -302,7 +324,8 @@ export default function Dashboard() {
         .ev-mobile-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--card-bg); border-top: 0.5px solid color-mix(in srgb, var(--accent-ink) 22%, transparent); padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); justify-content: space-between; z-index: 50; overflow-x: auto; }
       `}</style>
 
-      <div className="ev-shell">
+      <div className={`ev-shell ev-look-${getAppLook()}`}>
+        <VolunteerBubble />
         <aside className="ev-sidebar">
           <div className="ev-logo"><Moon size={16} /> EMOVRA</div>
           {NAV_ITEMS.map((item) => {
@@ -443,7 +466,6 @@ export default function Dashboard() {
                   both screens now; it self-hides unless one is actually
                   due, so the duplicate costs one request and shows once. */}
               <FollowUpCard />
-                            <TalkToVolunteer lang="en" />
                             <div className="ev-card" style={{ marginBottom: 14 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
                   <div>

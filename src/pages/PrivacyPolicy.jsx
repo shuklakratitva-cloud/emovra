@@ -13,7 +13,7 @@ const content = {
         highlight: true,
         body: [
           "What you share with Emovra is kept private, with one exception required by Indian law. Under the Protection of Children from Sexual Offences Act, 2012 (POCSO), anyone who learns that a child (anyone under 18) is being or has been sexually abused must report it to the police or the Special Juvenile Police Unit.",
-          "So if you tell us, in a check-in, voice note or volunteer chat, about sexual abuse of anyone under 18 (including yourself), we cannot keep that confidential and may have to report it, so the child can be protected. We show this notice before you write in those places so it never comes as a surprise.",
+          "So if you tell us, in a check-in, voice note or volunteer chat, about sexual abuse of anyone under 18 (including yourself), we cannot keep that confidential and may have to report it, so the child can be protected. This is also set out in the Terms of Service you agree to when you sign up.",
           "Your Personal Journal is not read by anyone, so this does not apply to it.",
         ],
       },
@@ -39,7 +39,7 @@ const content = {
         highlight: true,
         body: [
           "आप Emovra के साथ जो साझा करते हैं वह निजी रहता है, सिवाय एक अपवाद के जो भारतीय कानून के तहत ज़रूरी है। यौन अपराधों से बच्चों का संरक्षण अधिनियम, 2012 (POCSO) के तहत, जिस किसी को भी पता चलता है कि किसी बच्चे (18 साल से कम उम्र का कोई भी व्यक्ति) का यौन शोषण हो रहा है या हुआ है, उसे पुलिस या विशेष किशोर पुलिस इकाई को इसकी रिपोर्ट करनी होती है।",
-          "इसलिए अगर आप हमें चेक-इन, वॉइस नोट या वॉलंटियर चैट में 18 साल से कम उम्र के किसी व्यक्ति (आप स्वयं भी) के यौन शोषण के बारे में बताते हैं, तो हम इसे गोपनीय नहीं रख सकते और हमें इसकी रिपोर्ट करनी पड़ सकती है, ताकि बच्चे की सुरक्षा हो सके। इन जगहों पर लिखने से पहले हम यह सूचना दिखाते हैं, ताकि यह कभी अचानक न लगे।",
+          "इसलिए अगर आप हमें चेक-इन, वॉइस नोट या वॉलंटियर चैट में 18 साल से कम उम्र के किसी व्यक्ति (आप स्वयं भी) के यौन शोषण के बारे में बताते हैं, तो हम इसे गोपनीय नहीं रख सकते और हमें इसकी रिपोर्ट करनी पड़ सकती है, ताकि बच्चे की सुरक्षा हो सके। यह बात सेवा की शर्तों में भी लिखी है, जिन्हें आप साइन-अप करते समय स्वीकार करते हैं।",
           "आपकी निजी डायरी (पर्सनल जर्नल) कोई नहीं पढ़ता, इसलिए यह उस पर लागू नहीं होता।",
         ],
       },

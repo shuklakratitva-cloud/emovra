@@ -759,7 +759,7 @@ export default function ThemeAvatarSettings({ onProfileUpdate }) {
                 cursor: "pointer",
                 border:
                   !isCustomActive && current.theme?.id === th.id
-                    ? "2px solid #d4b07a"
+                    ? "2px solid var(--accent-ink, #3A5230)"
                     : "1px solid var(--border)",
                 background: "transparent",
                 outline: "none",
@@ -776,6 +776,11 @@ export default function ThemeAvatarSettings({ onProfileUpdate }) {
                 }}
               />
               <span style={{ fontSize: 12, color: "var(--text)" }}>{th.name}</span>
+              {th.id === "emovra-garden" && (
+                <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 7px", borderRadius: 999, background: "color-mix(in srgb, var(--accent-ink, #3A5230) 14%, transparent)", color: "var(--accent-ink, #3A5230)" }}>
+                  {t("themeAvatarSettings.defaultBadge")}
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -786,7 +791,7 @@ export default function ThemeAvatarSettings({ onProfileUpdate }) {
           ✨ App look
         </div>
         <p style={{ fontSize: 11, opacity: 0.6, margin: "0 0 10px" }}>
-          Changes how the main app looks. Everything inside works the same. Saved on this device.
+          Changes how the dashboard and main app look. Everything inside works the same. Saved on this device.
         </p>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(130px, 1fr))", gap: 10 }}>
           {LOOKS.map((l) => (

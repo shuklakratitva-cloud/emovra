@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 
 // Tap any decorative sticker on the site: a short calming line appears and,
-// unless sounds are off, a gentle 5-second sound plays. After a sound there
-// is a 5-second rest before the next one can play (the line still changes).
+// unless sounds are off, a gentle 5-second sound plays. The same sticker then
+// rests 5 seconds after its sound before it plays again; a different sticker
+// plays straight away and gently fades out the one before it.
 // Pins, clips, tape and stickers inside buttons or links are left alone so
 // they never get in the way of real clicks.
 
@@ -56,8 +57,13 @@ const COOLDOWN_SECONDS = 5;
 const SKIP = /-pin\.|-clip\.|tape\.|clothespin\./;
 
 // ---------- five gentle sounds, made in the browser (no audio files) ----------
+let current = null; // the sound playing now, so a new one can fade it out
 function out(ctx, volume = 0.18) {
+  if (current) {
+    try { current.gain.cancelScheduledValues(ctx.currentTime); current.gain.setTargetAtTime(0, ctx.currentTime, 0.08); } catch { /* already gone */ }
+  }
   const g = ctx.createGain();
+  current = g;
   g.gain.setValueAtTime(0, ctx.currentTime);
   g.gain.linearRampToValueAtTime(volume, ctx.currentTime + 0.4);
   g.gain.setValueAtTime(volume, ctx.currentTime + SOUND_SECONDS - 1.2);
@@ -134,7 +140,7 @@ export default function StickerMagic() {
   });
   const [resting, setResting] = useState(false);
   const ctxRef = useRef(null);
-  const busyUntil = useRef(0);
+  const busyUntil = useRef({}); // per sticker: when it may play again
   const lastLine = useRef(-1);
   const lastSound = useRef(-1);
   const hideTimer = useRef(null);
@@ -144,9 +150,9 @@ export default function StickerMagic() {
   useEffect(() => { langRef.current = lang; }, [lang]);
 
   useEffect(() => {
-    function playSound() {
+    function playSound(key) {
       const now = Date.now();
-      if (now < busyUntil.current) { setResting(true); return; }
+      if (now < (busyUntil.current[key] || 0)) { setResting(true); return; }
       setResting(false);
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -158,7 +164,7 @@ export default function StickerMagic() {
         do { i = Math.floor(Math.random() * SOUNDS.length); } while (i === lastSound.current && SOUNDS.length > 1);
         lastSound.current = i;
         SOUNDS[i](ctx);
-        busyUntil.current = now + (SOUND_SECONDS + COOLDOWN_SECONDS) * 1000;
+        busyUntil.current[key] = now + (SOUND_SECONDS + COOLDOWN_SECONDS) * 1000;
       } catch { /* no audio on this device: the line still shows */ }
     }
 
@@ -173,7 +179,7 @@ export default function StickerMagic() {
       clearTimeout(hideTimer.current);
       hideTimer.current = setTimeout(() => { setLine(null); setResting(false); }, 6000);
       img.animate?.([{ transform: getComputedStyle(img).transform === "none" ? "scale(1)" : getComputedStyle(img).transform }, { transform: "scale(1.12) rotate(-4deg)" }, { transform: getComputedStyle(img).transform === "none" ? "scale(1)" : getComputedStyle(img).transform }], { duration: 380, easing: "ease-out" });
-      if (soundOnRef.current) playSound();
+      if (soundOnRef.current) playSound(img.getAttribute("src") + "|" + Math.round(img.getBoundingClientRect().left + window.scrollX) + "," + Math.round(img.getBoundingClientRect().top + window.scrollY));
     }
     document.addEventListener("click", onClick);
     return () => { document.removeEventListener("click", onClick); clearTimeout(hideTimer.current); };
