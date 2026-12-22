@@ -63,6 +63,9 @@ app.use(
       // The volunteer website (its own Cloudflare Pages project) and its preview builds
       "https://emovra-volunteers.pages.dev",
       /^https:\/\/[a-z0-9-]+\.emovra-volunteers\.pages\.dev$/,
+      // Where it actually runs: a Cloudflare Worker
+      "https://emovra-volunteers.shuklakratitva.workers.dev",
+      /^https:\/\/[a-z0-9-]+-emovra-volunteers\.shuklakratitva\.workers\.dev$/,
       "http://localhost:5173",
       "http://localhost:5174",
       "http://localhost:5000",
