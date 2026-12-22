@@ -31,15 +31,21 @@ function BreathingFlower({ onComplete }) {
         }
         return r - 1;
       });
-      setPhaseSeconds((s) => {
-        if (s > 1) return s - 1;
-        setPhase((p) => (p === "in" ? "hold" : p === "hold" ? "out" : "in"));
-        return 4;
-      });
+      setPhaseSeconds((s) => (s > 1 ? s - 1 : 4));
     }, 1000);
     return () => clearInterval(iv);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running]);
+
+  // Move to the next phase each time the 4-second count wraps back to 4.
+  // (Doing this inside the setPhaseSeconds updater ran it twice in dev.)
+  const lastSec = useRef(4);
+  useEffect(() => {
+    if (running && phaseSeconds === 4 && lastSec.current === 1) {
+      setPhase((p) => (p === "in" ? "hold" : p === "hold" ? "out" : "in"));
+    }
+    lastSec.current = phaseSeconds;
+  }, [phaseSeconds, running]);
 
   function start() {
     setJustFinished(false);
@@ -83,12 +89,14 @@ function BreathingFlower({ onComplete }) {
             <circle cx="100" cy="100" r="22" fill="url(#ev-flower-center)" />
           </g>
         </svg>
-        <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
-          <span style={{ fontSize: 13, fontWeight: 700, color: "var(--text-h)" }}>
-            {running ? label : justFinished ? "🌸" : t("relaxationGames.ready")}
-          </span>
-          {running && <span style={{ fontSize: 11, opacity: 0.6, marginTop: 4 }}>{mm}:{ss}</span>}
+      </div>
+      {/* FIX: the label used to sit on top of the flower, right where the dark
+          centre circle is, so "Breathe in" was hidden. It now sits below. */}
+      <div aria-live="polite" style={{ marginTop: 8, minHeight: 44 }}>
+        <div style={{ fontSize: 20, fontWeight: 700, color: "var(--text-h)" }}>
+          {running ? label : justFinished ? "🌸" : t("relaxationGames.ready")}
         </div>
+        {running && <div style={{ fontSize: 12, opacity: 0.65, marginTop: 2 }}>{phaseSeconds}s · {mm}:{ss}</div>}
       </div>
 
       {!running && (
