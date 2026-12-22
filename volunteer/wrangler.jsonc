@@ -1,0 +1,12 @@
+// The volunteer website runs as a Cloudflare Worker serving static files
+// (Pages allows only one site per GitHub repo, and the main site uses it).
+// Cloudflare builds it with `npm run build` and deploys with `npx wrangler deploy`.
+{
+  "name": "emovra-volunteers",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Any path that isn't a file (e.g. /queue) gets the app.
+    "not_found_handling": "single-page-application"
+  }
+}

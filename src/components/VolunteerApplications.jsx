@@ -101,7 +101,7 @@ export default function VolunteerApplications({ token }) {
     <section style={{ background: "#FFFFFF", border: `1px solid ${C.line}`, borderRadius: 14, padding: 20, marginTop: 20, color: C.ink }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
         <h2 style={{ margin: 0, fontSize: 18, color: C.deep }}>🤝 Volunteer applications</h2>
-        <a href="https://emovra-volunteers.pages.dev" target="_blank" rel="noreferrer" style={{ fontSize: 13, color: C.deep }}>Open volunteer site ↗</a>
+        <a href="https://emovra-volunteers.shuklakratitva.workers.dev" target="_blank" rel="noreferrer" style={{ fontSize: 13, color: C.deep }}>Open volunteer site ↗</a>
       </div>
       <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
         {pill("PENDING", "Waiting")}
