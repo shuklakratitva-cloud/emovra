@@ -8,7 +8,6 @@ export const LESSONS = [
     title: "What you are (and aren't)",
     points: [
       "You are a trained listener, not a therapist or a doctor. You don't diagnose and you don't give medical advice.",
-      "Your job is to make one student feel heard, then point them to real support: Tele-MANAS 14416, Kiran 1800-599-0019, their school counsellor.",
       "For flagged tickets you never see what the student wrote. You send one ready-made resource. That protects their privacy and protects you.",
     ],
   },
@@ -131,7 +130,6 @@ export const LESSONS_HI = [
     title: "आप क्या हैं (और क्या नहीं)",
     points: [
       "आप एक प्रशिक्षित सुनने वाले हैं, थेरेपिस्ट या डॉक्टर नहीं। आप कोई निदान नहीं करते और दवा या इलाज की सलाह नहीं देते।",
-      "आपका काम है कि एक छात्र को लगे कि उसकी बात सुनी गई, और फिर उसे असली मदद तक पहुँचाना: Tele-MANAS 14416, Kiran 1800-599-0019, या उसके स्कूल काउंसलर।",
       "फ़्लैग किए गए टिकट में आप कभी नहीं देखते कि छात्र ने क्या लिखा। आप एक तैयार संसाधन भेजते हैं। इससे उनकी निजता भी बचती है और आप भी सुरक्षित रहते हैं।",
     ],
   },
