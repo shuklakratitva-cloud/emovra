@@ -30,10 +30,16 @@ router.get("/vapid-public-key", (req, res) => {
 
 router.post("/subscribe", auth, async (req, res) => {
   try {
-    const { endpoint, keys } = req.body;
-    if (!endpoint || !keys?.p256dh || !keys?.auth) {
+    // Plain strings only: an object here could smuggle a query operator into the lookup.
+    const body = req.body || {};
+    const endpoint = typeof body.endpoint === "string" ? body.endpoint.slice(0, 2000) : "";
+    const p256dh = typeof body.keys?.p256dh === "string" ? body.keys.p256dh.slice(0, 500) : "";
+    const authKey = typeof body.keys?.auth === "string" ? body.keys.auth.slice(0, 500) : "";
+    const app = body.app === "volunteer" ? "volunteer" : "student";
+    if (!/^https:\/\//.test(endpoint) || !p256dh || !authKey) {
       return res.status(400).json({ success: false, message: "Invalid subscription" });
     }
+    const keys = { p256dh, auth: authKey };
     // FIX: matching on `endpoint` alone meant anyone who learned another
     // user's push endpoint could POST it here and silently reassign that
     // subscription to their own account - stopping the victim's reminders
@@ -42,7 +48,7 @@ router.post("/subscribe", auth, async (req, res) => {
     // update a row that already belongs to them.
     await PushSubscription.findOneAndUpdate(
       { endpoint, userId: req.user.id },
-      { userId: req.user.id, endpoint, keys },
+      { userId: req.user.id, endpoint, keys, app },
       { upsert: true }
     );
     res.json({ success: true });
@@ -53,7 +59,7 @@ router.post("/subscribe", auth, async (req, res) => {
 
 router.post("/unsubscribe", auth, async (req, res) => {
   try {
-    const { endpoint } = req.body;
+    const endpoint = typeof req.body?.endpoint === "string" ? req.body.endpoint : "";
     if (endpoint) await PushSubscription.deleteOne({ endpoint, userId: req.user.id });
     res.json({ success: true });
   } catch (err) {
@@ -72,7 +78,7 @@ router.post("/send-daily-reminder", async (req, res) => {
     }
 
     const today = todayIST();
-    const subs = await PushSubscription.find().populate("userId", "lastMoodCheckinDate");
+    const subs = await PushSubscription.find({ app: { $ne: "volunteer" } }).populate("userId", "lastMoodCheckinDate");
 
     let sent = 0, cleaned = 0;
     for (const sub of subs) {

@@ -60,7 +60,17 @@ const userSchema = new mongoose.Schema({
     userAgent: { type: String, default: "" },
     consentVersion: { type: String, default: "v1.0 - 26 July 2026" },
     consentText: { type: String, default: "" }
-  }
+  },
+
+  // Only used once someone is an approved volunteer (see the volunteer website).
+  volunteer: {
+    onShift: { type: Boolean, default: false },
+    shiftSince: { type: Date, default: null },
+    trainingPassedAt: { type: Date, default: null },
+    points: { type: Number, default: 0 },
+    // Newest first, capped at 50. Seen only by the volunteer themself.
+    pointLog: [{ at: { type: Date, default: Date.now }, points: Number, reason: String, _id: false }],
+  },
 }, { timestamps: true });
 
 const User = mongoose.models.User || mongoose.model("User", userSchema);

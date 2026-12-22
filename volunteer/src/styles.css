@@ -205,3 +205,45 @@ h1, h2, h3 { margin: 0; }
   .stat b { font-size: 22px; }
   .chat { height: calc(100vh - 150px); }
 }
+
+/* ---------- training, shift, check-in ---------- */
+.steps-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.steps-bar .dot {
+  width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: #fff; cursor: pointer; font-weight: 700;
+}
+.steps-bar .dot.done { background: #E6EFDF; color: var(--deep); border-color: var(--sage); }
+.steps-bar .dot.on { background: var(--deep); color: #FFFDF6; border-color: var(--deep); }
+.steps-bar .dot.quiz { width: auto; padding: 0 16px; border-radius: 999px; }
+.lesson ul { padding-left: 20px; margin: 0; }
+.lesson li { margin-bottom: 10px; font-size: 16px; }
+.question { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 0 0 12px; background: #fff; }
+.question legend { padding: 0 6px; font-weight: 500; }
+.question.wrong { border-color: var(--red); background: var(--red-soft); }
+.question.right { border-color: var(--sage); }
+.option { display: flex; gap: 10px; align-items: flex-start; padding: 7px 8px; border-radius: 10px; cursor: pointer; }
+.option.picked { background: #F1F4EB; }
+.option input { margin-top: 4px; accent-color: var(--deep); }
+
+.shift {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+  border: 1px solid rgba(255,253,246,.25); background: rgba(255,253,246,.08); color: #FFFDF6;
+  border-radius: 14px; padding: 10px 12px; cursor: pointer; margin-bottom: 12px; text-align: left;
+}
+.shift .switch { width: 40px; height: 22px; border-radius: 999px; background: rgba(255,253,246,.3); position: relative; flex: none; transition: background .15s; }
+.shift .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
+.shift.on .switch { background: var(--peach-bright); }
+.shift.on .switch::after { left: 21px; }
+.shift small { display: block; color: #E9E4BF; font-size: 11px; }
+.shift-card { display: none; }
+
+.banner { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.choice {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
+  border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 10px 14px; cursor: pointer;
+}
+.choice.on { border-color: var(--deep); background: #F1F4EB; box-shadow: 0 0 0 2px rgba(58,82,48,.2); }
+
+@media (max-width: 860px) {
+  .nav .shift { display: none; }
+  .shift-card { display: flex; background: var(--deep); margin-bottom: 14px; }
+}
