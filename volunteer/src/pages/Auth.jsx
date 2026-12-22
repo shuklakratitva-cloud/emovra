@@ -53,7 +53,7 @@ export default function Auth({ onSignedIn }) {
           <div className="step"><b>1</b><span>{t("Make an account or sign in with your Emovra login.")}</span></div>
           <div className="step"><b>2</b><span>{t("Tell us your background and upload one certificate in psychology or counselling.")}</span></div>
           <div className="step"><b>3</b><span>{t("The Emovra team checks it. Once approved, your volunteer space opens here.")}</span></div>
-          <div className="step"><b>🎓</b><span>{t("Volunteer with us and earn an Emovra volunteering certificate.")}</span></div>
+          <div className="step"><b>🎓</b><span>{t("Volunteer with us and earn an Emovra volunteering certificate.")} <strong style={{ color: "#F2B48C" }}>{t("Volunteering is unpaid.")}</strong></span></div>
         </div>
       </PublicSide>
 

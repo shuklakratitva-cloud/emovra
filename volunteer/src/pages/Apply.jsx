@@ -86,7 +86,8 @@ export default function Apply({ user, previous, onSubmitted, onSignOut }) {
       <form className="wide" onSubmit={submit}>
         <h1 className="section-title">{t("Apply to volunteer")}</h1>
         <p className="muted" style={{ marginTop: 0 }}>
-          {t("Volunteers talk with students who are having a hard time, so we check that everyone has some training in psychology or counselling first.")}
+          {t("Volunteers talk with students who are having a hard time, so we check that everyone has some training in psychology or counselling first.")}{" "}
+          <b>{t("Volunteering with Emovra is unpaid.")}</b>
           {previous?.status === "REJECTED" && t(" Your last application wasn't approved — fix what the note asked for and send it again.")}
         </p>
         {previous?.status === "REJECTED" && previous.reviewNote && (

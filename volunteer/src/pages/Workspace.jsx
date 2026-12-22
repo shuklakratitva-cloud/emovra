@@ -3,6 +3,7 @@ import { api } from "../api.js";
 import Chat from "./Chat.jsx";
 import Training from "./Training.jsx";
 import Points from "./Points.jsx";
+import Certificate from "./Certificate.jsx";
 import CheckinModal from "../components/CheckinModal.jsx";
 import { alertsState, enableAlerts, chime, notifyNow } from "../alerts.js";
 import { SURFACE, LANG } from "../labels.js";
@@ -43,6 +44,7 @@ const NAV = [
   { id: "mine", label: "My tickets", icon: "💬" },
   { id: "training", label: "Training", icon: "📘" },
   { id: "points", label: "Points", icon: "⭐" },
+  { id: "certificate", label: "Certificate", icon: "🎓" },
   { id: "guide", label: "How to help", icon: "🌱" },
 ];
 
@@ -218,6 +220,7 @@ export default function Workspace({ user, role, onSignOut }) {
             {n.id === "queue" && queue.open.length > 0 && <span className={`count ${queue.redCount ? "red" : ""}`}>{queue.open.length}</span>}
             {n.id === "mine" && active.length > 0 && <span className="count">{active.length}</span>}
             {n.id === "training" && me?.trainingNeeded && <span className="count">!</span>}
+            {n.id === "certificate" && me?.certificate?.eligible && <span className="count">✓</span>}
           </button>
         ))}
         <div className="spacer" />
@@ -361,6 +364,8 @@ export default function Workspace({ user, role, onSignOut }) {
           <Training passedAt={me?.trainingPassedAt} onPassed={() => loadMe()} />
         ) : tab === "points" ? (
           <Points me={me} />
+        ) : tab === "certificate" ? (
+          <Certificate me={me} />
         ) : (
           <Guide />
         )}

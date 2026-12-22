@@ -26,7 +26,7 @@ export default function Points({ me }) {
           <li><b>+5</b> {t("for each resource sent inside the time window")}</li>
           <li>{t("Nothing for taking lots of tickets or being the fastest — points reward preparation and reliability, not volume.")}</li>
           <li>{t("Handing a ticket back never costs you points.")}</li>
-          <li>🎓 {t("Stay active and you'll earn an Emovra volunteering certificate for your service.")}</li>
+          <li>🎓 {t("Stay active and you'll earn an Emovra volunteering certificate for your service.")} <b>{t("Volunteering is unpaid.")}</b></li>
         </ul>
       </div>
 
