@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import ImpactDashboard from "../components/ImpactDashboard.jsx";
 import VolunteerApplications from "../components/VolunteerApplications.jsx";
+import VolunteerCare from "../components/VolunteerCare.jsx";
 import { API_BASE } from "../config/api.js";
 
 export default function Admin() {
@@ -122,6 +123,8 @@ export default function Admin() {
       <p style={{ color: "#5B6656" }}>Abuse cases show full message content for review. Regular RED/ORANGE alerts show user info only - message content stays private. Sorted by most recent first.</p>
 
       <ImpactDashboard token={token} />
+
+      <VolunteerCare token={token} />
 
       <VolunteerApplications token={token} />
 
