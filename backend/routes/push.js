@@ -31,6 +31,7 @@ router.get("/vapid-public-key", (req, res) => {
 router.post("/subscribe", auth, async (req, res) => {
   try {
     const { endpoint, keys } = req.body;
+    const app = req.body.app === "volunteer" ? "volunteer" : "student";
     if (!endpoint || !keys?.p256dh || !keys?.auth) {
       return res.status(400).json({ success: false, message: "Invalid subscription" });
     }
@@ -42,7 +43,7 @@ router.post("/subscribe", auth, async (req, res) => {
     // update a row that already belongs to them.
     await PushSubscription.findOneAndUpdate(
       { endpoint, userId: req.user.id },
-      { userId: req.user.id, endpoint, keys },
+      { userId: req.user.id, endpoint, keys, app },
       { upsert: true }
     );
     res.json({ success: true });
@@ -72,7 +73,7 @@ router.post("/send-daily-reminder", async (req, res) => {
     }
 
     const today = todayIST();
-    const subs = await PushSubscription.find().populate("userId", "lastMoodCheckinDate");
+    const subs = await PushSubscription.find({ app: { $ne: "volunteer" } }).populate("userId", "lastMoodCheckinDate");
 
     let sent = 0, cleaned = 0;
     for (const sub of subs) {

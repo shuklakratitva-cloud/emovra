@@ -113,7 +113,7 @@ router.post("/send-due", async (req, res) => {
 
     let sent = 0, cleaned = 0;
     for (const followUp of due) {
-      const subs = await PushSubscription.find({ userId: followUp.userId });
+      const subs = await PushSubscription.find({ userId: followUp.userId, app: { $ne: "volunteer" } });
       // Mark as notified even with no subscription, so a student who has
       // push turned off isn't retried on every cron run forever. The card
       // still waits for them inside the app.
