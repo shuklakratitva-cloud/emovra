@@ -8,6 +8,7 @@ import { RESPONSE_WINDOW_MS } from "../utils/ticketing.js";
 import User from "../models/User.js";
 import VolunteerCheckin from "../models/VolunteerCheckin.js";
 import Message from "../models/Message.js";
+import PushSubscription from "../models/PushSubscription.js";
 import { LESSONS, QUESTIONS, LESSONS_HI, QUESTIONS_HI, PASS_MARK, TRAINING_POINTS, ON_TIME_POINTS, CERT_HELPED } from "../data/volunteerTraining.js";
 
 const router = express.Router();
@@ -204,7 +205,13 @@ router.get("/me", async (req, res) => {
     await User.updateOne({ _id: req.userId }, { $set: { "volunteer.certId": certId, "volunteer.certIssuedAt": certIssuedAt } });
   }
   const isAdmin = me?.role === "admin";
+  const alertDevices = await PushSubscription.countDocuments({ userId: req.userId, app: "volunteer" });
   res.json({
+    // Alerts are required for volunteers: the site blocks the workspace until
+    // this browser has allowed notifications and registered for them.
+    alertsOn: alertDevices > 0,
+    alertDevices,
+    pushReady: Boolean(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY),
     helped,
     conductNeeded: !isAdmin && !v.conductAgreedAt,
     conductAgreedAt: v.conductAgreedAt || null,

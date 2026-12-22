@@ -110,6 +110,9 @@ router.post("/", protect, (req, res, next) => {
       return res.status(400).json({ msg: "Pick what kind of certificate this is." });
     }
     if (!qualificationTitle) return res.status(400).json({ msg: "Add the name of the course or degree." });
+    // The site sends the version of the volunteer agreement the person ticked.
+    const agreementVersion = /^\d{4}-\d{2}-\d{2}$/.test(String(b.agreementVersion || "")) ? String(b.agreementVersion) : "";
+    if (!agreementVersion) return res.status(400).json({ msg: "Please read and accept the volunteer agreement." });
     if (!req.file) return res.status(400).json({ msg: "Upload your certificate (PDF, JPG or PNG, under 5 MB)." });
     if (!looksLike(req.file.mimetype, req.file.buffer)) {
       return res.status(400).json({ msg: "That file doesn't look like a real PDF or image." });
@@ -144,6 +147,8 @@ router.post("/", protect, (req, res, next) => {
       reviewedBy: null,
       reviewedAt: null,
       reviewNote: "",
+      agreementVersion,
+      agreementAcceptedAt: new Date(),
     };
 
     // A rejected applicant may apply again; the new form replaces the old one.
