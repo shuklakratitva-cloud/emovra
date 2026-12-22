@@ -33,6 +33,11 @@ export async function createTicket({ entry, riskLevel, lang, surface }) {
     notifyEscalation(ticket).catch((e) =>
       console.error("[ticketing] escalation failed:", e.message)
     );
+  } else {
+    // ORANGE: a heads-up email too, so the team knows a ticket is waiting.
+    notifyNewTicket(ticket).catch((e) =>
+      console.error("[ticketing] orange email failed:", e.message)
+    );
   }
 
   return ticket;
@@ -97,6 +102,47 @@ async function notifyVolunteers(ticket) {
   }
 }
 
+const SURFACE_LABEL = {
+  request: "the student pressed \"Talk to a volunteer\"",
+  checkin: "a mood check-in",
+  journal: "the journal",
+  chatbot: "the AI chat",
+  voice: "a voice note",
+};
+const LANG_LABEL = { en: "English", hi: "Hindi", hinglish: "Hinglish" };
+
+/**
+ * ORANGE heads-up to ESCALATION_EMAIL when a new orange ticket is raised
+ * (flagged by the app, or a student asking to talk). No student text, ever.
+ */
+async function notifyNewTicket(ticket) {
+  const to = process.env.ESCALATION_EMAIL;
+  if (!to) return;
+  const mailer = await import("./mailer.js");
+  const send = mailer.sendEmail || mailer.sendMail || mailer.default;
+  const asked = ticket.origin === "student";
+  await send({
+    to,
+    subject: asked
+      ? "Emovra ORANGE: a student asked to talk to a volunteer"
+      : "Emovra ORANGE: a new ticket was raised",
+    text: [
+      `Level: ORANGE${asked ? " (student asked to talk)" : ""}`,
+      `From: ${SURFACE_LABEL[ticket.surface] || ticket.surface}`,
+      `Language: ${LANG_LABEL[ticket.lang] || ticket.lang}`,
+      `Raised: ${new Date(ticket.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}`,
+      `Ticket: ${ticket._id}`,
+      ``,
+      `It is in the volunteer queue now. If nobody takes it within 30 minutes it is escalated and you get another email.`,
+      ``,
+      `Volunteer queue: https://emovravolunteers.pages.dev`,
+      `Admin panel: https://emovra.pages.dev/admin`,
+      ``,
+      `No disclosure text is included by design.`,
+    ].join("\n"),
+  });
+}
+
 /**
  * The escalation path. Goes to whoever is in ESCALATION_EMAIL.
  * Until that env var is set, this only logs, which is the honest state.
@@ -115,14 +161,17 @@ async function notifyEscalation(ticket) {
     const send = mailer.sendEmail || mailer.sendMail || mailer.default;
     await send({
       to,
-      subject: `Emovra escalation ${ticket._id}`,
+      subject: `Emovra ${ticket.riskLevel === "RED" ? "RED — URGENT" : "ESCALATION"}: a student may need help now`,
       text: [
+        `Level: ${ticket.riskLevel}${ticket.status === "ESCALATED" ? " (escalated)" : ""}`,
+        `From: ${SURFACE_LABEL[ticket.surface] || ticket.surface}`,
+        `Language: ${LANG_LABEL[ticket.lang] || ticket.lang}`,
+        `Raised: ${new Date(ticket.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}`,
         `Ticket: ${ticket._id}`,
-        `Raised: ${new Date(ticket.createdAt).toISOString()}`,
-        `Language: ${ticket.lang}`,
-        `Surface: ${ticket.surface}`,
         ``,
-        `No disclosure text is included by design. Open the admin panel to act.`,
+        `Open the admin panel to act: https://emovra.pages.dev/admin`,
+        ``,
+        `No disclosure text is included by design.`,
       ].join("\n"),
     });
     await Ticket.updateOne(
@@ -182,6 +231,7 @@ export async function sweepTickets() {
 }
 
 export {
+  notifyNewTicket as notifyNewTicketForTicket,
   notifyEscalation as notifyEscalationForTicket,
   notifyVolunteers as notifyVolunteersForTicket,
 };
