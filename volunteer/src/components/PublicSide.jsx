@@ -4,7 +4,7 @@ export default function PublicSide({ title, children }) {
     <aside className="public-side">
       <img className="sticker" src="/stickers/sunflower.webp" alt="" style={{ width: 110, right: 36, top: 30, transform: "rotate(10deg)" }} />
       <img className="sticker" src="/stickers/blue-butterfly.webp" alt="" style={{ width: 96, right: 40, bottom: 160, transform: "rotate(-12deg)" }} />
-      <img className="sticker" src="/stickers/pink-bow.webp" alt="" style={{ width: 80, right: 150, top: 120, transform: "rotate(-8deg)" }} />
+      <img className="sticker" src="/stickers/pink-bow.webp" alt="" style={{ width: 80, right: 36, bottom: 40, transform: "rotate(-8deg)" }} />
       <div className="brand">
         <span aria-hidden="true">🌱</span>
         EMOVRA <small>Volunteers</small>
