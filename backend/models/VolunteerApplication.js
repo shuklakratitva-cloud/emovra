@@ -53,6 +53,9 @@ const volunteerApplicationSchema = new mongoose.Schema(
     reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
     reviewedAt: { type: Date, default: null },
     reviewNote: { type: String, default: "", trim: true, maxlength: 500 },
+    // Which volunteer agreement they accepted, and when.
+    agreementVersion: { type: String, default: "" },
+    agreementAcceptedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );
