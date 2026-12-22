@@ -178,7 +178,9 @@ router.get("/mine", protect, async (req, res) => {
 // ---------------------------------------------------------------- admin side
 
 router.get("/admin", protect, isAdmin, async (req, res) => {
-  const status = ["PENDING", "APPROVED", "REJECTED"].includes(req.query.status) ? req.query.status : null;
+  // Only ever one of three fixed strings, never the raw query value.
+  const q = String(req.query.status || "");
+  const status = q === "PENDING" ? "PENDING" : q === "APPROVED" ? "APPROVED" : q === "REJECTED" ? "REJECTED" : null;
   const apps = await VolunteerApplication.find(status ? { status } : {})
     .sort({ status: 1, createdAt: -1 })
     .limit(200)
