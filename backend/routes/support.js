@@ -92,6 +92,10 @@ router.post("/request", async (req, res) => {
   } catch (e) {
     console.error("[support] volunteer notify failed:", e.message);
   }
+  // And an ORANGE heads-up email to the team (does nothing without ESCALATION_EMAIL).
+  import("../utils/ticketing.js")
+    .then((mod) => mod.notifyNewTicketForTicket && mod.notifyNewTicketForTicket(ticket))
+    .catch((e) => console.error("[support] orange email failed:", e.message));
 
   res.status(201).json({
     ticket: {
