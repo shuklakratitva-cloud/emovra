@@ -57,16 +57,16 @@ function ensureVapid() {
 }
 
 /**
- * Phone / browser alert to volunteers who are ON SHIFT, on the volunteer
- * website only. Without VAPID keys this does nothing; the volunteer site
- * still alerts anyone who has it open.
+ * Phone / browser alert to EVERY volunteer (on shift or not) who has turned
+ * alerts on for the volunteer website, which is now required. Paused
+ * volunteers are skipped. If a phone is offline, the push service holds the
+ * alert and delivers it when the phone comes back (see TTL below).
  */
 async function notifyVolunteers(ticket) {
   if (!ensureVapid()) return;
   const volunteers = await User.find({
     role: { $in: ["volunteer", "admin"] },
-    "volunteer.onShift": true,
-    "volunteer.shiftSince": { $gt: new Date(Date.now() - 12 * 60 * 60 * 1000) },
+    "volunteer.paused": { $ne: true },
   }).select("_id").lean();
   if (!volunteers.length) return;
 
@@ -90,9 +90,15 @@ async function notifyVolunteers(ticket) {
     tag: "emovra-ticket",
   });
 
+  // Held for a phone that is off or offline: 1 hour for RED, 6 hours for
+  // ORANGE, then dropped (an alert days later would only confuse).
+  const options = {
+    TTL: ticket.riskLevel === "RED" ? 60 * 60 : 6 * 60 * 60,
+    urgency: "high",
+  };
   const results = await Promise.allSettled(
     subs.map((s) =>
-      webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, payload)
+      webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, payload, options)
     )
   );
   // Browsers that unsubscribed answer 404/410: forget them.
