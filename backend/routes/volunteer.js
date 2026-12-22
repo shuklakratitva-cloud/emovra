@@ -8,7 +8,7 @@ import { RESPONSE_WINDOW_MS } from "../utils/ticketing.js";
 import User from "../models/User.js";
 import VolunteerCheckin from "../models/VolunteerCheckin.js";
 import Message from "../models/Message.js";
-import { LESSONS, QUESTIONS, LESSONS_HI, QUESTIONS_HI, PASS_MARK, TRAINING_POINTS, ON_TIME_POINTS } from "../data/volunteerTraining.js";
+import { LESSONS, QUESTIONS, LESSONS_HI, QUESTIONS_HI, PASS_MARK, TRAINING_POINTS, ON_TIME_POINTS, CERT_HELPED } from "../data/volunteerTraining.js";
 
 const router = express.Router();
 
@@ -163,6 +163,7 @@ router.post("/tickets/:id/send", async (req, res) => {
 
   // Student delivery goes here. Built in a later section.
 
+  await User.updateOne({ _id: req.userId }, { $inc: { "volunteer.helped": 1 } });
   const inWindow = Boolean(ticket.dueAt && now <= ticket.dueAt);
   if (inWindow) await addPoints(req.userId, ON_TIME_POINTS, "Resource sent in time");
   res.json({ ok: true, inWindow, points: inWindow ? ON_TIME_POINTS : 0 });
@@ -186,7 +187,15 @@ async function addPoints(userId, points, reason) {
 router.get("/me", async (req, res) => {
   const me = await User.findById(req.userId).select("name role volunteer").lean();
   const v = me?.volunteer || {};
+  const helped = v.helped || 0;
   res.json({
+    helped,
+    certificate: {
+      needed: CERT_HELPED,
+      trained: Boolean(v.trainingPassedAt),
+      eligible: Boolean(v.trainingPassedAt) && helped >= CERT_HELPED,
+      id: "EMV-" + String(me?._id || "").slice(-8).toUpperCase(),
+    },
     name: me?.name || "",
     role: me?.role,
     onShift: Boolean(v.onShift && v.shiftSince && Date.now() - new Date(v.shiftSince).getTime() < SHIFT_MAX_MS),

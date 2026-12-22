@@ -181,6 +181,10 @@ router.post("/:ticketId/escalate", async (req, res) => {
     detail: reason || "no reason given",
   });
   await ticket.save();
+  if (side === "volunteer") {
+    // Passing a chat on safely counts as finishing it, for the certificate.
+    await User.updateOne({ _id: req.userId }, { $inc: { "volunteer.helped": 1 } });
+  }
 
   try {
     const mod = await import("../utils/ticketing.js");
