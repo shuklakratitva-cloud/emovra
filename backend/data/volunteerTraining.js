@@ -189,3 +189,5 @@ export const QUESTIONS_HI = [
 export const PASS_MARK = 7; // out of 8
 export const TRAINING_POINTS = 20;
 export const ON_TIME_POINTS = 5;
+// Volunteering certificate: training passed and this many tickets finished.
+export const CERT_HELPED = 10;
