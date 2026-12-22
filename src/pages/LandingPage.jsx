@@ -114,6 +114,9 @@ const LOOK_CSS = `
   ${A}[data-lp-look="pinboard"] .lp-title{${SERIF_TITLE};font-size:1.3em}
 `;
 
+// The volunteer website (its own Cloudflare Pages site, repo shuklakratitva-cloud/emovra-volunteers).
+const VOLUNTEER_SITE = "https://emovravolunteers.pages.dev";
+
 export default function LandingPage() {
   const { t, lang } = useLanguage();
   const goApp = () => (window.location.href = "/app");
@@ -303,8 +306,12 @@ export default function LandingPage() {
               <a className="em-btn" href="tel:9999773355" style={{ background: C.peachBright, color: C.onPeach, padding:'13px 22px', borderRadius:999, textDecoration:'none', fontWeight:700, fontSize:14 }}>📞 9999773355</a>
               <a className="em-btn" href={`mailto:${SUPPORT_EMAIL}`} style={{ border:`2px solid ${C.sage}`, color:'#fff', padding:'12px 22px', borderRadius:999, textDecoration:'none', fontWeight:600, fontSize:14 }}>✉ {SUPPORT_EMAIL}</a>
             </div>
-            <div style={{ marginTop:40, display:'flex', justifyContent:'space-between', borderTop:'1px solid rgba(255,255,255,0.12)', paddingTop:20 }} className="tracking-mini">
+            <div style={{ marginTop:40, display:'flex', justifyContent:'space-between', alignItems:'center', gap:16, flexWrap:'wrap', borderTop:'1px solid rgba(255,255,255,0.12)', paddingTop:20 }} className="tracking-mini">
               <span style={{ color:'rgba(255,255,255,0.7)', display:'flex', alignItems:'center', gap:8 }}><img src={EMOVRA_LOGO} alt="logo" style={{ height:24, width:'auto' }} /> © 2026 EMOVRA</span>
+              <span style={{ display:'flex', gap:18, flexWrap:'wrap' }}>
+                <a href={VOLUNTEER_SITE} target="_blank" rel="noreferrer" style={{ color: C.peachBright, textDecoration:'none' }}>🤝 {t("footer.volunteer")}</a>
+                <a href={`${VOLUNTEER_SITE}/verify`} target="_blank" rel="noreferrer" style={{ color: C.peachBright, textDecoration:'none' }}>🎓 {t("footer.checkCert")}</a>
+              </span>
               <span onClick={goApp} style={{ cursor:'pointer', color: C.sage }}>{t("footer.launch")}</span>
             </div>
           </div>
