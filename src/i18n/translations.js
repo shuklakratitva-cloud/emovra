@@ -62,6 +62,8 @@ export const translations = {
     "support.title": "We are here for you",
 
     "footer.launch": "Launch App →",
+    "footer.volunteer": "Volunteer with us",
+    "footer.checkCert": "Check a volunteer certificate",
 
     // Auth (signup/login/forgot password)
     "auth.almostThere": "Almost there",
@@ -462,6 +464,16 @@ export const translations = {
     "sc.rateUp": "Yes, it helped",
     "sc.rateDown": "No, it didn't help",
     "sc.rateThanks": "Thank you for telling us. 🌿",
+    "sc.report": "Report this volunteer",
+    "sc.reportTitle": "What happened?",
+    "sc.reason.personal": "They asked for my name, school, number or social media",
+    "sc.reason.uncomfortable": "They made me uncomfortable",
+    "sc.reason.rude": "They were rude or judged me",
+    "sc.reason.other": "Something else",
+    "sc.reportNote": "Tell us more (optional)",
+    "sc.reportPrivate": "Only the Emovra team sees this. The volunteer is not told.",
+    "sc.reportSend": "Send report",
+    "sc.reportThanks": "Thank you — the Emovra team will look into it.",
     "sc.placeholder": "Write a message",
     "sc.send": "Send",
     "impact.title": "📊 Impact Overview",
@@ -1164,6 +1176,8 @@ export const translations = {
     "support.title": "हम आपके साथ हैं",
 
     "footer.launch": "ऐप लॉन्च करें →",
+    "footer.volunteer": "हमारे साथ वॉलंटियर करें",
+    "footer.checkCert": "वॉलंटियर सर्टिफ़िकेट जाँचें",
 
     // Auth (signup/login/forgot password)
     "auth.almostThere": "लगभग हो गया",
@@ -1564,6 +1578,16 @@ export const translations = {
     "sc.rateUp": "हाँ, मदद मिली",
     "sc.rateDown": "नहीं, मदद नहीं मिली",
     "sc.rateThanks": "बताने के लिए धन्यवाद। 🌿",
+    "sc.report": "इस वॉलंटियर की शिकायत करें",
+    "sc.reportTitle": "क्या हुआ?",
+    "sc.reason.personal": "उन्होंने मेरा नाम, स्कूल, नंबर या सोशल मीडिया माँगा",
+    "sc.reason.uncomfortable": "उन्होंने मुझे असहज महसूस कराया",
+    "sc.reason.rude": "वे रूखे थे या मुझे जज किया",
+    "sc.reason.other": "कुछ और",
+    "sc.reportNote": "और बताइए (ज़रूरी नहीं)",
+    "sc.reportPrivate": "इसे सिर्फ़ Emovra टीम देखती है। वॉलंटियर को नहीं बताया जाता।",
+    "sc.reportSend": "शिकायत भेजें",
+    "sc.reportThanks": "धन्यवाद — Emovra टीम इसे देखेगी।",
     "sc.placeholder": "संदेश लिखें",
     "sc.send": "भेजें",
     "impact.title": "📊 प्रभाव का सारांश",
