@@ -247,3 +247,27 @@ h1, h2, h3 { margin: 0; }
   .nav .shift { display: none; }
   .shift-card { display: flex; background: var(--deep); margin-bottom: 14px; }
 }
+
+/* ---- language switch */
+.lang-toggle { display: inline-flex; border: 1px solid var(--deep); border-radius: 999px; overflow: hidden; margin-left: 12px; letter-spacing: 0; }
+.lang-toggle button { background: transparent; border: 0; padding: 4px 10px; font: inherit; font-size: 12px; font-weight: 700; color: var(--deep); cursor: pointer; }
+.lang-toggle button.on { background: var(--deep); color: #FFFDF6; }
+.lang-toggle.dark { border-color: rgba(255, 253, 246, 0.55); }
+.lang-toggle.dark button { color: #FFFDF6; }
+.lang-toggle.dark button.on { background: #FFFDF6; color: var(--deep); }
+.nav > .lang-toggle { align-self: flex-start; margin: 0 0 12px; }
+
+
+/* ---- chat starter lines */
+.starters { margin-bottom: 8px; }
+.starters-head { background: none; border: 0; padding: 0; font: inherit; font-size: 13px; font-weight: 700; color: var(--deep); cursor: pointer; }
+.starters-list { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.starter { background: #FFFDF6; border: 1px solid var(--pistachio); border-radius: 14px; padding: 6px 10px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; text-align: left; max-width: 100%; }
+.starter:hover { border-color: var(--deep); background: #F1EFD9; }
+.nav .lang-toggle button { width: auto; display: inline-block; padding: 4px 12px; border-radius: 0; color: #FFFDF6; }
+.nav .lang-toggle button.on { color: var(--deep); background: #FFFDF6; }
+.mobile-lang { display: none; justify-content: flex-end; margin-bottom: 10px; }
+@media (max-width: 860px) {
+  .nav > .lang-toggle { display: none; }
+  .mobile-lang { display: flex; }
+}
