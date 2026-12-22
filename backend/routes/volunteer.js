@@ -80,9 +80,15 @@ router.post("/tickets/:id/accept", async (req, res) => {
   const now = new Date();
   // Training comes first. Admins are trusted to know the rules.
   if (req.user.role !== "admin") {
-    const me = await User.findById(req.userId).select("volunteer.trainingPassedAt").lean();
+    const me = await User.findById(req.userId).select("volunteer.trainingPassedAt volunteer.conductAgreedAt volunteer.paused").lean();
+    if (me?.volunteer?.paused) {
+      return res.status(403).json({ error: "Your volunteering is paused by the Emovra team.", paused: true });
+    }
     if (!me?.volunteer?.trainingPassedAt) {
       return res.status(403).json({ error: "Finish the training before taking tickets.", needsTraining: true });
+    }
+    if (!me?.volunteer?.conductAgreedAt) {
+      return res.status(403).json({ error: "Accept the code of conduct before taking tickets.", needsConduct: true });
     }
   }
 
@@ -188,13 +194,28 @@ router.get("/me", async (req, res) => {
   const me = await User.findById(req.userId).select("name role volunteer").lean();
   const v = me?.volunteer || {};
   const helped = v.helped || 0;
+  const eligible = Boolean(v.trainingPassedAt) && helped >= CERT_HELPED;
+  let certId = v.certId || null;
+  let certIssuedAt = v.certIssuedAt || null;
+  if (eligible && !certId) {
+    // First time it unlocks: record it so the public check page can find it.
+    certId = "EMV-" + String(me._id).slice(-8).toUpperCase();
+    certIssuedAt = new Date();
+    await User.updateOne({ _id: req.userId }, { $set: { "volunteer.certId": certId, "volunteer.certIssuedAt": certIssuedAt } });
+  }
+  const isAdmin = me?.role === "admin";
   res.json({
     helped,
+    conductNeeded: !isAdmin && !v.conductAgreedAt,
+    conductAgreedAt: v.conductAgreedAt || null,
+    paused: !isAdmin && Boolean(v.paused),
+    pausedNote: v.paused ? v.pausedNote || "" : "",
     certificate: {
       needed: CERT_HELPED,
       trained: Boolean(v.trainingPassedAt),
-      eligible: Boolean(v.trainingPassedAt) && helped >= CERT_HELPED,
-      id: "EMV-" + String(me?._id || "").slice(-8).toUpperCase(),
+      eligible,
+      id: certId || "EMV-" + String(me?._id || "").slice(-8).toUpperCase(),
+      issuedAt: certIssuedAt,
     },
     name: me?.name || "",
     role: me?.role,
@@ -207,9 +228,21 @@ router.get("/me", async (req, res) => {
   });
 });
 
+/** POST /api/volunteer/conduct — accept the code of conduct */
+router.post("/conduct", async (req, res) => {
+  if (req.body?.agree !== true) return res.status(400).json({ error: "Tick the box to agree." });
+  const at = new Date();
+  await User.updateOne({ _id: req.userId, "volunteer.conductAgreedAt": null }, { $set: { "volunteer.conductAgreedAt": at } });
+  res.json({ ok: true, conductAgreedAt: at });
+});
+
 /** POST /api/volunteer/shift  { on: boolean } */
 router.post("/shift", async (req, res) => {
   const on = req.body?.on === true;
+  if (on && req.user.role !== "admin") {
+    const me = await User.findById(req.userId).select("volunteer.paused").lean();
+    if (me?.volunteer?.paused) return res.status(403).json({ error: "Your volunteering is paused by the Emovra team." });
+  }
   await User.updateOne(
     { _id: req.userId },
     { $set: { "volunteer.onShift": on, "volunteer.shiftSince": on ? new Date() : null } }
@@ -335,13 +368,18 @@ router.get("/admin/activity", adminOnly, async (req, res) => {
       { $match: { rating: { $in: ["up", "down"] }, acceptedBy: { $ne: null } } },
       { $group: { _id: { who: "$acceptedBy", r: "$rating" }, n: { $sum: 1 } } },
     ]),
-    User.find({ role: { $in: ["volunteer", "admin"] } }).select("name email role volunteer.points volunteer.trainingPassedAt").lean(),
+    User.find({ role: { $in: ["volunteer", "admin"] } }).select("name email role volunteer.points volunteer.trainingPassedAt volunteer.paused volunteer.conductAgreedAt").lean(),
+  ]);
+  const reportCounts = await Ticket.aggregate([
+    { $unwind: "$reports" },
+    { $match: { "reports.volunteerId": { $ne: null } } },
+    { $group: { _id: "$reports.volunteerId", n: { $sum: 1 } } },
   ]);
 
   const rows = new Map();
   const row = (id) => {
     const k = String(id);
-    if (!rows.has(k)) rows.set(k, { id: k, taken: 0, finished: 0, handedBack: 0, passedOn: 0, blocked: 0, up: 0, down: 0, lastActive: null });
+    if (!rows.has(k)) rows.set(k, { id: k, taken: 0, finished: 0, handedBack: 0, passedOn: 0, blocked: 0, up: 0, down: 0, reports: 0, lastActive: null });
     return rows.get(k);
   };
   const FIELD = { ACCEPT: "taken", SEND: "finished", HANDBACK: "handedBack", CHAT_ESCALATED: "passedOn", MESSAGE_BLOCKED: "blocked" };
@@ -351,6 +389,7 @@ router.get("/admin/activity", adminOnly, async (req, res) => {
     if (!r.lastActive || a.last > r.lastActive) r.lastActive = a.last;
   }
   for (const a of ratings) row(a._id.who)[a._id.r] += a.n;
+  for (const a of reportCounts) row(a._id).reports += a.n;
 
   const out = people.map((p) => {
     const r = rows.get(String(p._id)) || row(p._id);
@@ -361,12 +400,14 @@ router.get("/admin/activity", adminOnly, async (req, res) => {
       role: p.role,
       points: p.volunteer?.points || 0,
       trained: Boolean(p.volunteer?.trainingPassedAt) || p.role === "admin",
+      conduct: Boolean(p.volunteer?.conductAgreedAt) || p.role === "admin",
+      paused: Boolean(p.volunteer?.paused),
     };
   });
   // Admins with no volunteer activity are noise here.
   const list = out
     .filter((r) => r.role === "volunteer" || r.taken > 0)
-    .sort((a, b) => b.blocked - a.blocked || b.taken - a.taken);
+    .sort((a, b) => b.reports - a.reports || b.blocked - a.blocked || b.taken - a.taken);
   res.json({ volunteers: list });
 });
 
@@ -399,6 +440,101 @@ router.get("/admin/live", adminOnly, async (req, res) => {
       blocked: (t.audit || []).filter((a) => a.action === "MESSAGE_BLOCKED").length,
     })),
   });
+});
+
+/** GET /api/volunteer/admin/reports — students' reports, open ones first */
+router.get("/admin/reports", adminOnly, async (req, res) => {
+  const tickets = await Ticket.find({ "reports.0": { $exists: true } })
+    .select("reports riskLevel status")
+    .sort({ updatedAt: -1 })
+    .limit(60)
+    .populate("reports.volunteerId", "name email")
+    .lean();
+  const out = [];
+  for (const t of tickets) {
+    for (const r of t.reports || []) {
+      out.push({
+        _id: r._id, ticketId: t._id, at: r.at, reason: r.reason, note: r.note, handled: r.handled,
+        volunteer: r.volunteerId?.name || "Unknown", volunteerEmail: r.volunteerId?.email || "",
+        status: t.status,
+      });
+    }
+  }
+  out.sort((a, b) => Number(a.handled) - Number(b.handled) || new Date(b.at) - new Date(a.at));
+  res.json({ reports: out.slice(0, 80) });
+});
+
+/** POST /api/volunteer/admin/reports/:id/done */
+router.post("/admin/reports/:id/done", adminOnly, async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: "Not found" });
+  const rid = new mongoose.Types.ObjectId(String(req.params.id));
+  const r = await Ticket.updateOne({ "reports._id": rid }, { $set: { "reports.$.handled": true } });
+  if (!r.matchedCount) return res.status(404).json({ error: "Not found" });
+  res.json({ ok: true });
+});
+
+/** POST /api/volunteer/admin/volunteers/:id/pause  { paused: boolean, note } */
+router.post("/admin/volunteers/:id/pause", adminOnly, async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: "Not found" });
+  const uid = new mongoose.Types.ObjectId(String(req.params.id));
+  const paused = req.body?.paused === true;
+  const note = String(req.body?.note || "").trim().slice(0, 300);
+  const user = await User.findOne({ _id: uid, role: "volunteer" }).select("_id").lean();
+  if (!user) return res.status(404).json({ error: "Volunteer not found" });
+  const set = paused
+    ? { "volunteer.paused": true, "volunteer.pausedNote": note, "volunteer.onShift": false, "volunteer.shiftSince": null }
+    : { "volunteer.paused": false, "volunteer.pausedNote": "" };
+  await User.updateOne({ _id: uid }, { $set: set });
+  if (paused) await releaseTickets(uid, req.userId, "PAUSED");
+  res.json({ ok: true, paused });
+});
+
+/**
+ * POST /api/volunteer/admin/volunteers/:id/remove  { note }
+ * Takes the volunteer role away. Their open tickets go back to the queue and
+ * their application is marked rejected with the note, which they will see.
+ */
+router.post("/admin/volunteers/:id/remove", adminOnly, async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: "Not found" });
+  const uid = new mongoose.Types.ObjectId(String(req.params.id));
+  const note = String(req.body?.note || "").trim().slice(0, 500) || "Removed by the Emovra team.";
+  const user = await User.findOne({ _id: uid, role: "volunteer" }).select("_id").lean();
+  if (!user) return res.status(404).json({ error: "Volunteer not found" });
+  await User.updateOne({ _id: uid }, { $set: { role: "user", "volunteer.onShift": false, "volunteer.shiftSince": null } });
+  await releaseTickets(uid, req.userId, "REMOVED");
+  const { default: VolunteerApplication } = await import("../models/VolunteerApplication.js");
+  await VolunteerApplication.updateOne(
+    { userId: uid },
+    { $set: { status: "REJECTED", reviewNote: note, reviewedBy: req.userId, reviewedAt: new Date() } }
+  );
+  res.json({ ok: true });
+});
+
+/** Put a volunteer's open tickets back in the queue. */
+async function releaseTickets(volunteerId, adminId, why) {
+  await Ticket.updateMany(
+    { acceptedBy: volunteerId, status: "ACCEPTED" },
+    {
+      $set: { status: "OPEN", acceptedBy: null, acceptedAt: null, dueAt: null },
+      $push: { audit: { at: new Date(), actor: adminId, action: "RELEASED", detail: why } },
+    }
+  );
+}
+
+/** POST /api/volunteer/admin/summary/send — email this week's summary to me now */
+router.post("/admin/summary/send", adminOnly, async (req, res) => {
+  const me = await User.findById(req.userId).select("email").lean();
+  if (!me?.email) return res.status(400).json({ error: "Your account has no email." });
+  const { sendWeeklySummary } = await import("../utils/weeklySummary.js");
+  const ok = await sendWeeklySummary(me.email);
+  if (!ok) return res.status(502).json({ error: "The email could not be sent. Check BREVO_API_KEY and BREVO_SENDER_EMAIL on Render." });
+  res.json({ ok: true, to: me.email });
+});
+
+/** GET /api/volunteer/admin/summary — the same numbers, for the admin panel */
+router.get("/admin/summary", adminOnly, async (req, res) => {
+  const { buildWeeklySummary } = await import("../utils/weeklySummary.js");
+  res.json(await buildWeeklySummary());
 });
 
 /** POST /api/volunteer/admin/checkins/:id/done */
