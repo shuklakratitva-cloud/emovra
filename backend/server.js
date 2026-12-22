@@ -49,6 +49,8 @@ import followUpRoutes from "./routes/followUp.js";
 import feedbackRoutes from "./routes/feedback.js";
 import backgroundGenerateRoutes from "./routes/backgroundGenerate.js";
 import volunteerApplyRoutes from "./routes/volunteerApply.js";
+import volunteerCertRoutes from "./routes/volunteerCert.js";
+import { maybeSendWeeklySummary } from "./utils/weeklySummary.js";
 
 const app = express();
 
@@ -63,7 +65,10 @@ app.use(
       // The volunteer website (its own Cloudflare Pages project) and its preview builds
       "https://emovra-volunteers.pages.dev",
       /^https:\/\/[a-z0-9-]+\.emovra-volunteers\.pages\.dev$/,
-      // Where it actually runs: a Cloudflare Worker
+      // Where it runs now: Cloudflare Pages, from the emovra-volunteers repo (+ preview builds)
+      "https://emovravolunteers.pages.dev",
+      /^https:\/\/[a-z0-9-]+\.emovravolunteers\.pages\.dev$/,
+      // Old Worker address, kept until the Worker is deleted.
       "https://emovra-volunteers.shuklakratitva.workers.dev",
       /^https:\/\/[a-z0-9-]+-emovra-volunteers\.shuklakratitva\.workers\.dev$/,
       "http://localhost:5173",
@@ -110,6 +115,7 @@ app.use("/api/support", supportRoutes);
 app.use("/api/messages", chatRoutes);
 app.use("/api/volunteer", volunteerRoutes);
 app.use("/api/volunteer-apply", volunteerApplyRoutes);
+app.use("/api/volunteer-cert", volunteerCertRoutes);
 app.use("/api/voice", analyzeLimiter);
 app.use("/api/chatbot", analyzeLimiter);
 app.use("/api/otp", otpLimiter);
@@ -310,3 +316,8 @@ app.listen(PORT, "0.0.0.0", () => {
 setInterval(() => {
   sweepTickets().catch((e) => console.error("[sweep]", e.message));
 }, 60 * 1000);
+
+// Weekly volunteer summary for the admin: checked hourly, sent Monday after 9:00 IST.
+setInterval(() => {
+  maybeSendWeeklySummary().catch((e) => console.error("[weekly-summary]", e.message));
+}, 60 * 60 * 1000);
