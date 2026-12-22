@@ -68,6 +68,9 @@ const userSchema = new mongoose.Schema({
     shiftSince: { type: Date, default: null },
     trainingPassedAt: { type: Date, default: null },
     points: { type: Number, default: 0 },
+    // Tickets finished (resource sent, or chat passed to the team). Kept here
+    // because tickets themselves expire after 30 days. Drives the certificate.
+    helped: { type: Number, default: 0 },
     // Newest first, capped at 50. Seen only by the volunteer themself.
     pointLog: [{ at: { type: Date, default: Date.now }, points: Number, reason: String, _id: false }],
   },
