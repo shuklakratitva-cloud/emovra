@@ -38,12 +38,35 @@ export async function createTicket({ entry, riskLevel, lang, surface }) {
   return ticket;
 }
 
+let vapidReady = false;
+function ensureVapid() {
+  if (vapidReady) return true;
+  if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) return false;
+  webpush.setVapidDetails(
+    `mailto:${process.env.VAPID_CONTACT_EMAIL || process.env.ADMIN_ALERT_EMAIL || "projectemovra@gmail.com"}`,
+    process.env.VAPID_PUBLIC_KEY,
+    process.env.VAPID_PRIVATE_KEY
+  );
+  vapidReady = true;
+  return true;
+}
+
+/**
+ * Phone / browser alert to volunteers who are ON SHIFT, on the volunteer
+ * website only. Without VAPID keys this does nothing; the volunteer site
+ * still alerts anyone who has it open.
+ */
 async function notifyVolunteers(ticket) {
-  const volunteers = await User.find({ role: "volunteer" }).select("_id").lean();
+  if (!ensureVapid()) return;
+  const volunteers = await User.find({
+    role: { $in: ["volunteer", "admin"] },
+    "volunteer.onShift": true,
+    "volunteer.shiftSince": { $gt: new Date(Date.now() - 12 * 60 * 60 * 1000) },
+  }).select("_id").lean();
   if (!volunteers.length) return;
 
   const ids = volunteers.map((v) => v._id);
-  const subs = await PushSubscription.find({ userId: { $in: ids } }).lean();
+  const subs = await PushSubscription.find({ userId: { $in: ids }, app: "volunteer" }).lean();
   if (!subs.length) return;
 
   const title =
@@ -58,14 +81,20 @@ async function notifyVolunteers(ticket) {
     body: `${String(ticket.lang).toUpperCase()} · respond within ${
       ticket.riskLevel === "RED" ? "5" : "15"
     } minutes`,
-    data: { url: "/", ticketId: String(ticket._id) },
+    url: "/",
+    tag: "emovra-ticket",
   });
 
-  await Promise.allSettled(
+  const results = await Promise.allSettled(
     subs.map((s) =>
       webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, payload)
     )
   );
+  // Browsers that unsubscribed answer 404/410: forget them.
+  const gone = subs.filter((s, i) => [404, 410].includes(results[i].reason?.statusCode));
+  if (gone.length) {
+    await PushSubscription.deleteMany({ endpoint: { $in: gone.map((g) => g.endpoint) } });
+  }
 }
 
 /**
