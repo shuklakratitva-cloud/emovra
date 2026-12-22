@@ -17,7 +17,7 @@ router.use(protect, isVolunteer);
 
 /** Fields a volunteer may see. No entryId, no studentId, no text. */
 const VIEW =
-  "riskLevel lang surface status acceptedBy acceptedAt dueAt templateKey createdAt";
+  "riskLevel origin lang surface status acceptedBy acceptedAt dueAt templateKey createdAt";
 
 /** GET /api/volunteer/templates */
 router.get("/templates", (req, res) => {
