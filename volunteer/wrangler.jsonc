@@ -8,5 +8,7 @@
     "directory": "./dist",
     // Any path that isn't a file (e.g. /queue) gets the app.
     "not_found_handling": "single-page-application"
-  }
+  },
+  // Lets Cloudflare build a preview copy for each pull request.
+  "previews": {}
 }
