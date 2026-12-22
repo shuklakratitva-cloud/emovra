@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import ImpactDashboard from "../components/ImpactDashboard.jsx";
+import VolunteerApplications from "../components/VolunteerApplications.jsx";
 import { API_BASE } from "../config/api.js";
 
 export default function Admin() {
@@ -121,6 +122,8 @@ export default function Admin() {
       <p style={{ color: "#5B6656" }}>Abuse cases show full message content for review. Regular RED/ORANGE alerts show user info only - message content stays private. Sorted by most recent first.</p>
 
       <ImpactDashboard token={token} />
+
+      <VolunteerApplications token={token} />
 
             <div style={{ display: "flex", gap: 10, marginTop: 20, flexWrap: "wrap" }}>
         <button onClick={() => setFilter("all")} style={{ padding: "8px 16px", borderRadius: 20, border: "1px solid #3A5230", background: filter === "all" ? "#3A5230" : "transparent", color: filter === "all" ? "#FFFDF6" : "#3A5230", cursor: "pointer", fontWeight: 700 }}>All ({counts.all})</button>
