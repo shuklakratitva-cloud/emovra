@@ -48,6 +48,7 @@ import safetyPlanRoutes from "./routes/safetyPlan.js";
 import followUpRoutes from "./routes/followUp.js";
 import feedbackRoutes from "./routes/feedback.js";
 import backgroundGenerateRoutes from "./routes/backgroundGenerate.js";
+import volunteerApplyRoutes from "./routes/volunteerApply.js";
 
 const app = express();
 
@@ -57,7 +58,15 @@ app.use(helmet({ contentSecurityPolicy: false }));
 
 app.use(
   cors({
-    origin: ["https://emovra.pages.dev", "http://localhost:5173", "http://localhost:5000"],
+    origin: [
+      "https://emovra.pages.dev",
+      // The volunteer website (its own Cloudflare Pages project) and its preview builds
+      "https://emovra-volunteers.pages.dev",
+      /^https:\/\/[a-z0-9-]+\.emovra-volunteers\.pages\.dev$/,
+      "http://localhost:5173",
+      "http://localhost:5174",
+      "http://localhost:5000",
+    ],
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     credentials: true,
     allowedHeaders: ["Content-Type", "Authorization", "x-cron-secret"],
@@ -97,6 +106,7 @@ app.use("/api/chat", analyzeLimiter);
 app.use("/api/support", supportRoutes);
 app.use("/api/messages", chatRoutes);
 app.use("/api/volunteer", volunteerRoutes);
+app.use("/api/volunteer-apply", volunteerApplyRoutes);
 app.use("/api/voice", analyzeLimiter);
 app.use("/api/chatbot", analyzeLimiter);
 app.use("/api/otp", otpLimiter);
