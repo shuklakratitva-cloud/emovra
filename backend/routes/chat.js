@@ -155,6 +155,47 @@ router.post("/:ticketId/rate", async (req, res) => {
   res.json({ ok: true, rated: value });
 });
 
+/**
+ * POST /api/messages/:ticketId/report  { reason, note }
+ * The student reports the volunteer. Goes to admin; never shown to the volunteer.
+ */
+const REPORT_REASONS = ["personal", "uncomfortable", "rude", "other"];
+router.post("/:ticketId/report", async (req, res) => {
+  const reason = REPORT_REASONS.find((r) => r === req.body?.reason);
+  if (!reason) return res.status(400).json({ msg: "Pick a reason" });
+  const note = String(req.body?.note || "").trim().slice(0, 500);
+
+  const ticket = await Ticket.findById(req.params.ticketId);
+  const side = await sideFor(ticket, req.userId, req.user.role);
+  if (side !== "student") return res.status(403).json({ msg: "Not your conversation" });
+  if ((ticket.reports || []).length >= 3) return res.status(409).json({ msg: "We already have your report. Thank you." });
+
+  ticket.reports.push({ at: new Date(), volunteerId: ticket.acceptedBy || null, reason, note });
+  ticket.audit.push({ at: new Date(), actor: req.userId, action: "REPORTED", detail: reason });
+  await ticket.save();
+
+  if (process.env.ESCALATION_EMAIL) {
+    try {
+      const v = ticket.acceptedBy ? await User.findById(ticket.acceptedBy).select("name email").lean() : null;
+      const { sendEmail } = await import("../utils/mailer.js");
+      await sendEmail({
+        to: process.env.ESCALATION_EMAIL,
+        subject: "A student reported an Emovra volunteer",
+        text: [
+          `Volunteer: ${v?.name || "unknown"} (${v?.email || "-"})`,
+          `Reason: ${reason}`,
+          note ? `Student's note: ${note}` : "No note.",
+          "",
+          "Read the chat under Reports in https://emovra.pages.dev/admin",
+        ].join("\n"),
+      });
+    } catch (e) {
+      console.error("[chat] report email failed:", e.message);
+    }
+  }
+  res.status(201).json({ ok: true });
+});
+
 /** POST /api/chat/:ticketId/escalate  { reason } */
 router.post("/:ticketId/escalate", async (req, res) => {
   const reason = String(req.body?.reason || "").trim().slice(0, 300);
