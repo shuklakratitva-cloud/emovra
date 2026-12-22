@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "../api.js";
+import { useLang } from "../i18n.jsx";
 
 /** Asked after a chat or an urgent ticket: how is the volunteer doing? */
 export default function CheckinModal({ onDone }) {
@@ -8,6 +9,7 @@ export default function CheckinModal({ onDone }) {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(null);
   const [err, setErr] = useState("");
+  const { t } = useLang();
 
   async function send() {
     setBusy(true);
@@ -23,9 +25,9 @@ export default function CheckinModal({ onDone }) {
   }
 
   const choices = [
-    { id: "ok", label: "I'm okay", hint: "Carry on" },
-    { id: "break", label: "I need a break", hint: "Takes you off shift" },
-    { id: "talk", label: "I'd like to talk to someone", hint: "The team will reach out" },
+    { id: "ok", label: t("I'm okay"), hint: t("Carry on") },
+    { id: "break", label: t("I need a break"), hint: t("Takes you off shift") },
+    { id: "talk", label: t("I'd like to talk to someone"), hint: t("The team will reach out") },
   ];
 
   return (
@@ -34,21 +36,21 @@ export default function CheckinModal({ onDone }) {
         {sent ? (
           <>
             <h3 id="ck-title" className="serif" style={{ fontSize: 26 }}>
-              {sent === "talk" ? "Someone will reach out" : sent === "break" ? "Take your time" : "Thank you"}
+              {t(sent === "talk" ? "Someone will reach out" : sent === "break" ? "Take your time" : "Thank you")}
             </h3>
             <p className="small muted">
-              {sent === "talk"
+              {t(sent === "talk"
                 ? "The Emovra team has been told. You did the right thing asking."
                 : sent === "break"
                 ? "You're off shift now. Come back whenever you're ready."
-                : "Thanks for helping. Look after yourself too."}
+                : "Thanks for helping. Look after yourself too.")}
             </p>
-            <button className="btn block" onClick={() => onDone(sent)}>Close</button>
+            <button className="btn block" onClick={() => onDone(sent)}>{t("Close")}</button>
           </>
         ) : (
           <>
-            <h3 id="ck-title" className="serif" style={{ fontSize: 26 }}>How are you after that?</h3>
-            <p className="small muted" style={{ marginTop: 4 }}>Hard conversations can stay with you. Be honest — this only goes to the Emovra team.</p>
+            <h3 id="ck-title" className="serif" style={{ fontSize: 26 }}>{t("How are you after that?")}</h3>
+            <p className="small muted" style={{ marginTop: 4 }}>{t("Hard conversations can stay with you. Be honest — this only goes to the Emovra team.")}</p>
             <div style={{ display: "grid", gap: 8, margin: "14px 0" }}>
               {choices.map((c) => (
                 <button key={c.id} type="button" className={`choice ${feeling === c.id ? "on" : ""}`} onClick={() => setFeeling(c.id)}>
@@ -58,12 +60,12 @@ export default function CheckinModal({ onDone }) {
               ))}
             </div>
             {feeling === "talk" && (
-              <textarea className="textarea" maxLength={500} placeholder="Anything you want them to know? (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
+              <textarea className="textarea" maxLength={500} placeholder={t("Anything you want them to know? (optional)")} value={note} onChange={(e) => setNote(e.target.value)} />
             )}
             {err && <div className="alert err" style={{ marginTop: 10 }}>{err}</div>}
             <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 12 }}>
-              <button className="btn ghost" onClick={() => onDone(null)}>Skip</button>
-              <button className="btn" disabled={!feeling || busy} onClick={send}>{busy ? "Sending…" : "Send"}</button>
+              <button className="btn ghost" onClick={() => onDone(null)}>{t("Skip")}</button>
+              <button className="btn" disabled={!feeling || busy} onClick={send}>{busy ? t("Sending…") : t("Send")}</button>
             </div>
           </>
         )}
