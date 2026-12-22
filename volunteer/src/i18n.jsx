@@ -65,6 +65,8 @@ const HI = {
     "Emovra वॉलंटियर उन छात्रों की मदद करते हैं जो बात करना चाहते हैं, और जब ऐप देखता है कि कोई परेशान है, तब उन्हें सही मदद भेजते हैं।",
   "Make an account or sign in with your Emovra login.": "अकाउंट बनाएँ या अपने Emovra लॉगिन से साइन इन करें।",
   "Tell us your background and upload one certificate in psychology or counselling.": "अपने बारे में बताएँ और मनोविज्ञान या काउंसलिंग का एक सर्टिफ़िकेट अपलोड करें।",
+  "Volunteer with us and earn an Emovra volunteering certificate.": "हमारे साथ वॉलंटियर करें और Emovra वॉलंटियरिंग सर्टिफ़िकेट पाएँ।",
+  "Stay active and you'll earn an Emovra volunteering certificate for your service.": "सक्रिय रहें और अपनी सेवा के लिए Emovra वॉलंटियरिंग सर्टिफ़िकेट पाएँ।",
   "The Emovra team checks it. Once approved, your volunteer space opens here.": "Emovra टीम इसे जाँचती है। मंज़ूरी मिलते ही आपकी वॉलंटियर जगह यहीं खुल जाती है।",
   "Welcome back": "फिर से स्वागत है",
   "Create your account": "अपना अकाउंट बनाएँ",
