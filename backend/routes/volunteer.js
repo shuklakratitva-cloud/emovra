@@ -7,7 +7,8 @@ import TEMPLATES from "../data/responseTemplates.js";
 import { RESPONSE_WINDOW_MS } from "../utils/ticketing.js";
 import User from "../models/User.js";
 import VolunteerCheckin from "../models/VolunteerCheckin.js";
-import { LESSONS, QUESTIONS, PASS_MARK, TRAINING_POINTS, ON_TIME_POINTS } from "../data/volunteerTraining.js";
+import Message from "../models/Message.js";
+import { LESSONS, QUESTIONS, LESSONS_HI, QUESTIONS_HI, PASS_MARK, TRAINING_POINTS, ON_TIME_POINTS } from "../data/volunteerTraining.js";
 
 const router = express.Router();
 
@@ -211,9 +212,10 @@ router.post("/shift", async (req, res) => {
 
 /** GET /api/volunteer/training — lessons and quiz, without the answers */
 router.get("/training", (req, res) => {
+  const hi = req.query.lang === "hi";
   res.json({
-    lessons: LESSONS,
-    questions: QUESTIONS.map(({ q, options }) => ({ q, options })),
+    lessons: hi ? LESSONS_HI : LESSONS,
+    questions: (hi ? QUESTIONS_HI : QUESTIONS).map(({ q, options }) => ({ q, options })),
     passMark: PASS_MARK,
   });
 });
@@ -301,6 +303,91 @@ router.get("/admin/overview", adminOnly, async (req, res) => {
       note: c.note,
       handled: c.handled,
       createdAt: c.createdAt,
+    })),
+  });
+});
+
+/**
+ * GET /api/volunteer/admin/activity
+ * Per volunteer, from the ticket audit trail (tickets live 30 days):
+ * taken, finished, handed back, passed to the team, messages the safety
+ * filter blocked, and the students' 👍/👎. Blocked messages are the number
+ * to watch: a volunteer who keeps trying to share contact details or meet
+ * up should not be doing this.
+ */
+router.get("/admin/activity", adminOnly, async (req, res) => {
+  const [byAction, ratings, people] = await Promise.all([
+    Ticket.aggregate([
+      { $unwind: "$audit" },
+      { $match: { "audit.actor": { $ne: null }, "audit.action": { $in: ["ACCEPT", "SEND", "HANDBACK", "CHAT_ESCALATED", "MESSAGE_BLOCKED"] } } },
+      { $group: { _id: { who: "$audit.actor", what: "$audit.action" }, n: { $sum: 1 }, last: { $max: "$audit.at" } } },
+    ]),
+    Ticket.aggregate([
+      { $match: { rating: { $in: ["up", "down"] }, acceptedBy: { $ne: null } } },
+      { $group: { _id: { who: "$acceptedBy", r: "$rating" }, n: { $sum: 1 } } },
+    ]),
+    User.find({ role: { $in: ["volunteer", "admin"] } }).select("name email role volunteer.points volunteer.trainingPassedAt").lean(),
+  ]);
+
+  const rows = new Map();
+  const row = (id) => {
+    const k = String(id);
+    if (!rows.has(k)) rows.set(k, { id: k, taken: 0, finished: 0, handedBack: 0, passedOn: 0, blocked: 0, up: 0, down: 0, lastActive: null });
+    return rows.get(k);
+  };
+  const FIELD = { ACCEPT: "taken", SEND: "finished", HANDBACK: "handedBack", CHAT_ESCALATED: "passedOn", MESSAGE_BLOCKED: "blocked" };
+  for (const a of byAction) {
+    const r = row(a._id.who);
+    r[FIELD[a._id.what]] += a.n;
+    if (!r.lastActive || a.last > r.lastActive) r.lastActive = a.last;
+  }
+  for (const a of ratings) row(a._id.who)[a._id.r] += a.n;
+
+  const out = people.map((p) => {
+    const r = rows.get(String(p._id)) || row(p._id);
+    return {
+      ...r,
+      name: p.name || "Unknown",
+      email: p.email || "",
+      role: p.role,
+      points: p.volunteer?.points || 0,
+      trained: Boolean(p.volunteer?.trainingPassedAt) || p.role === "admin",
+    };
+  });
+  // Admins with no volunteer activity are noise here.
+  const list = out
+    .filter((r) => r.role === "volunteer" || r.taken > 0)
+    .sort((a, b) => b.blocked - a.blocked || b.taken - a.taken);
+  res.json({ volunteers: list });
+});
+
+/**
+ * GET /api/volunteer/admin/live — chats happening right now.
+ * The admin reads one with GET /api/messages/:ticketId (admins may read, not write).
+ */
+router.get("/admin/live", adminOnly, async (req, res) => {
+  const live = await Ticket.find({ status: "ACCEPTED" })
+    .select("riskLevel lang acceptedBy acceptedAt audit.action")
+    .sort({ riskLevel: -1, acceptedAt: 1 })
+    .limit(50)
+    .populate("acceptedBy", "name")
+    .lean();
+  const counts = await Message.aggregate([
+    { $match: { ticketId: { $in: live.map((t) => t._id) } } },
+    { $group: { _id: "$ticketId", n: { $sum: 1 }, last: { $max: "$createdAt" } } },
+  ]);
+  const byId = new Map(counts.map((c) => [String(c._id), c]));
+  res.json({
+    chats: live.map((t) => ({
+      _id: t._id,
+      riskLevel: t.riskLevel,
+      lang: t.lang,
+      volunteer: t.acceptedBy?.name || "Unknown",
+      acceptedAt: t.acceptedAt,
+      messages: byId.get(String(t._id))?.n || 0,
+      lastMessageAt: byId.get(String(t._id))?.last || null,
+      crisisWords: (t.audit || []).some((a) => a.action === "CRISIS_LANGUAGE"),
+      blocked: (t.audit || []).filter((a) => a.action === "MESSAGE_BLOCKED").length,
     })),
   });
 });
