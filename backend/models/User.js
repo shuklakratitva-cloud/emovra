@@ -71,6 +71,14 @@ const userSchema = new mongoose.Schema({
     // Tickets finished (resource sent, or chat passed to the team). Kept here
     // because tickets themselves expire after 30 days. Drives the certificate.
     helped: { type: Number, default: 0 },
+    // Set the first time the certificate unlocks; looked up by the public check page.
+    certId: { type: String, default: null, index: true, sparse: true },
+    certIssuedAt: { type: Date, default: null },
+    // Code of conduct accepted (needed before the first ticket).
+    conductAgreedAt: { type: Date, default: null },
+    // Paused by an admin: can sign in, can't take tickets.
+    paused: { type: Boolean, default: false },
+    pausedNote: { type: String, default: "" },
     // Newest first, capped at 50. Seen only by the volunteer themself.
     pointLog: [{ at: { type: Date, default: Date.now }, points: Number, reason: String, _id: false }],
   },

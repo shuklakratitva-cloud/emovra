@@ -56,6 +56,19 @@ const ticketSchema = new mongoose.Schema(
     rating: { type: String, enum: ["up", "down", null], default: null },
     ratedAt: { type: Date, default: null },
 
+    // A student reporting the volunteer from the chat. volunteerId is kept
+    // because a hand-back clears acceptedBy.
+    reports: [
+      {
+        at: { type: Date, default: Date.now },
+        volunteerId: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+        reason: { type: String, enum: ["personal", "uncomfortable", "rude", "other"] },
+        note: { type: String, default: "", maxlength: 500 },
+        handled: { type: Boolean, default: false },
+
+      },
+    ],
+
     audit: [
       {
         at: { type: Date, default: Date.now },
