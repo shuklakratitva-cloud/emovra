@@ -1,6 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 import Chat from "./Chat.jsx";
+import Training from "./Training.jsx";
+import Points from "./Points.jsx";
+import CheckinModal from "../components/CheckinModal.jsx";
+import { alertsState, enableAlerts, chime, notifyNow } from "../alerts.js";
 import { SURFACE, LANG } from "../labels.js";
 
 function ago(date) {
@@ -34,6 +38,8 @@ function Level({ level }) {
 const NAV = [
   { id: "queue", label: "Queue", icon: "🗂️" },
   { id: "mine", label: "My tickets", icon: "💬" },
+  { id: "training", label: "Training", icon: "📘" },
+  { id: "points", label: "Points", icon: "⭐" },
   { id: "guide", label: "How to help", icon: "🌱" },
 ];
 
@@ -45,10 +51,34 @@ export default function Workspace({ user, role, onSignOut }) {
   const [chatId, setChatId] = useState(null);
   const [notice, setNotice] = useState(null);
   const [busyId, setBusyId] = useState(null);
+  const [me, setMe] = useState(null);
+  const [alerts, setAlerts] = useState(alertsState());
+  const [checkin, setCheckin] = useState(false);
+  const seen = useRef(null); // ticket ids already in the queue, so only new ones alert
+  const meRef = useRef(null);
+  useEffect(() => { meRef.current = me; }, [me]);
+
+  const loadMe = useCallback(async () => {
+    try { setMe(await api("/volunteer/me")); } catch { /* shown elsewhere */ }
+  }, []);
 
   const load = useCallback(async () => {
     try {
       const [q, m] = await Promise.all([api("/volunteer/queue"), api("/volunteer/mine")]);
+      // Alert for tickets that weren't there last time, only while on shift.
+      const ids = new Set(q.open.map((t) => t._id));
+      if (seen.current && meRef.current?.onShift) {
+        const fresh = q.open.filter((t) => !seen.current.has(t._id));
+        if (fresh.length) {
+          const red = fresh.some((t) => t.riskLevel === "RED");
+          chime(red);
+          notifyNow(
+            red ? "RED — someone needs help now" : fresh.length > 1 ? `${fresh.length} new tickets` : "A student is waiting",
+            red ? "You'd have 5 minutes once you take it." : "Open Emovra Volunteers to take it."
+          );
+        }
+      }
+      seen.current = ids;
       setQueue(q);
       setMine(m);
     } catch (e) {
@@ -58,10 +88,44 @@ export default function Workspace({ user, role, onSignOut }) {
 
   useEffect(() => {
     load();
+    loadMe();
     api("/volunteer/templates").then(setTemplates).catch(() => {});
     const id = setInterval(load, 15000);
     return () => clearInterval(id);
-  }, [load]);
+  }, [load, loadMe]);
+
+  async function toggleShift() {
+    const on = !me?.onShift;
+    try {
+      await api("/volunteer/shift", { method: "POST", body: { on } });
+      setMe((m) => ({ ...m, onShift: on, shiftSince: on ? new Date().toISOString() : null }));
+      load();
+      if (on && alerts === "default") {
+        const r = await enableAlerts();
+        setAlerts(alertsState());
+        setNotice({ kind: "ok", text: r === "push" ? "You're on shift. Alerts will reach you even with this site closed." : "You're on shift. Keep this tab open to hear new tickets." });
+      } else {
+        setNotice({ kind: "ok", text: on ? "You're on shift. New tickets will chime." : "You're off shift. Thank you." });
+      }
+    } catch (e) {
+      setNotice({ kind: "err", text: e.message });
+    }
+  }
+
+  async function turnOnAlerts() {
+    const r = await enableAlerts();
+    setAlerts(alertsState());
+    setNotice({
+      kind: r === "push" || r === "tab" ? "ok" : "err",
+      text:
+        r === "push" ? "Alerts are on, even when this site is closed (while you're on shift)."
+        : r === "tab" ? "Alerts are on while this site is open in a tab."
+        : r === "denied" ? "Your browser blocked notifications. Allow them for this site in the browser settings."
+        : "This browser can't show notifications. New tickets will still chime while the tab is open.",
+    });
+  }
+
+  const afterHardOne = (t) => t.origin === "student" || t.riskLevel === "RED";
 
   // Tab title shows waiting tickets so a volunteer notices from another tab.
   useEffect(() => {
@@ -82,7 +146,12 @@ export default function Workspace({ user, role, onSignOut }) {
       else setTab("mine");
       setNotice({ kind: "ok", text: t.riskLevel === "RED" ? "Ticket taken. The Emovra team has also been alerted, as it always is for RED." : "Ticket taken. The clock has started." });
     } catch (e) {
-      setNotice({ kind: "err", text: e.status === 409 ? "Someone else just took that one." : e.message });
+      if (e.data?.needsTraining) {
+        setTab("training");
+        setNotice({ kind: "info", text: "Finish the training first — then you can take tickets." });
+      } else {
+        setNotice({ kind: "err", text: e.status === 409 ? "Someone else just took that one." : e.message });
+      }
       load();
     } finally {
       setBusyId(null);
@@ -95,6 +164,7 @@ export default function Workspace({ user, role, onSignOut }) {
       await api(`/volunteer/tickets/${t._id}/handback`, { method: "POST" });
       setNotice({ kind: "ok", text: "Handed back to the queue. That's always okay." });
       if (chatId === t._id) setChatId(null);
+      if (afterHardOne(t)) setCheckin(true);
       load();
     } catch (e) {
       setNotice({ kind: "err", text: e.message });
@@ -110,7 +180,9 @@ export default function Workspace({ user, role, onSignOut }) {
       const r = await api(`/volunteer/tickets/${t._id}/send`, { method: "POST", body: { templateKey } });
       setNotice({ kind: "ok", text: r.inWindow ? `Sent in time. +${r.points} points.` : "Sent. It was after the time window, so no points, but it still reached them." });
       if (chatId === t._id) setChatId(null);
+      if (afterHardOne(t)) setCheckin(true);
       load();
+      loadMe();
     } catch (e) {
       setNotice({ kind: "err", text: e.message });
     } finally {
@@ -128,11 +200,19 @@ export default function Workspace({ user, role, onSignOut }) {
           <span aria-hidden="true">🌱</span>
           EMOVRA <small>Volunteers</small>
         </div>
+        <button className={`shift ${me?.onShift ? "on" : ""}`} onClick={toggleShift} aria-pressed={Boolean(me?.onShift)}>
+          <span>
+            {me?.onShift ? "On shift" : "Off shift"}
+            <small>{queue.onShift ?? 0} volunteer{queue.onShift === 1 ? "" : "s"} on shift</small>
+          </span>
+          <span className="switch" aria-hidden="true" />
+        </button>
         {NAV.map((n) => (
           <button key={n.id} className={tab === n.id && !chatTicket ? "on" : ""} onClick={() => { setTab(n.id); setChatId(null); }}>
             <span aria-hidden="true">{n.icon}</span> {n.label}
             {n.id === "queue" && queue.open.length > 0 && <span className={`count ${queue.redCount ? "red" : ""}`}>{queue.open.length}</span>}
             {n.id === "mine" && active.length > 0 && <span className="count">{active.length}</span>}
+            {n.id === "training" && me?.trainingNeeded && <span className="count">!</span>}
           </button>
         ))}
         <div className="spacer" />
@@ -144,6 +224,13 @@ export default function Workspace({ user, role, onSignOut }) {
       </nav>
 
       <main className="main">
+        <button className={`shift shift-card ${me?.onShift ? "on" : ""}`} onClick={toggleShift} aria-pressed={Boolean(me?.onShift)}>
+          <span>
+            {me?.onShift ? "You're on shift" : "You're off shift"}
+            <small>{queue.onShift ?? 0} volunteer{queue.onShift === 1 ? "" : "s"} on shift · tap to switch</small>
+          </span>
+          <span className="switch" aria-hidden="true" />
+        </button>
         {notice && (
           <div className={`alert ${notice.kind}`} role="status" onClick={() => setNotice(null)}>
             {notice.text}
@@ -158,7 +245,7 @@ export default function Workspace({ user, role, onSignOut }) {
             onBack={() => setChatId(null)}
             onHandBack={() => handBack(chatTicket)}
             onSend={(key) => send(chatTicket, key)}
-            onEscalated={() => { setChatId(null); setNotice({ kind: "ok", text: "Passed to the Emovra team. Thank you for flagging it." }); load(); }}
+            onEscalated={() => { setChatId(null); setNotice({ kind: "ok", text: "Passed to the Emovra team. Thank you for flagging it." }); setCheckin(true); load(); }}
             Countdown={Countdown}
             Level={Level}
           />
@@ -169,8 +256,25 @@ export default function Workspace({ user, role, onSignOut }) {
                 <h1>Hi {firstName || "there"}</h1>
                 <p className="muted" style={{ margin: "6px 0 0" }}>Students waiting for someone. Urgent ones are at the top. This list refreshes by itself.</p>
               </div>
-              <button className="btn ghost small" onClick={load}>Refresh</button>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {alerts !== "granted" && alerts !== "unsupported" && (
+                  <button className="btn peach small" onClick={turnOnAlerts}>🔔 Turn on alerts</button>
+                )}
+                <button className="btn ghost small" onClick={load}>Refresh</button>
+              </div>
             </div>
+            {me?.trainingNeeded && (
+              <div className="alert info banner">
+                <span><b>One step before your first ticket:</b> a 10-minute training and quiz.</span>
+                <button className="btn small" onClick={() => setTab("training")}>Start training</button>
+              </div>
+            )}
+            {me && !me.onShift && !me.trainingNeeded && (
+              <div className="alert info banner">
+                <span>You're off shift, so new tickets won't alert you.</span>
+                <button className="btn small" onClick={toggleShift}>Go on shift</button>
+              </div>
+            )}
             <div className="stats">
               <div className="stat"><b>{queue.open.length}</b><span className="small muted">waiting</span></div>
               <div className={`stat ${queue.redCount ? "red" : ""}`}><b>{queue.redCount}</b><span className="small muted">urgent (RED)</span></div>
@@ -247,8 +351,20 @@ export default function Workspace({ user, role, onSignOut }) {
               </>
             )}
           </>
+        ) : tab === "training" ? (
+          <Training passedAt={me?.trainingPassedAt} onPassed={() => loadMe()} />
+        ) : tab === "points" ? (
+          <Points me={me} />
         ) : (
           <Guide />
+        )}
+        {checkin && (
+          <CheckinModal
+            onDone={(f) => {
+              setCheckin(false);
+              if (f === "break") setMe((m) => ({ ...m, onShift: false }));
+            }}
+          />
         )}
       </main>
     </div>
@@ -293,7 +409,7 @@ function Guide() {
       <div className="card">
         <ol className="rules">
           <li><b>Listen first.</b> Let them say it in their own words. Short replies, no lectures.</li>
-          <li><b>Never ask who they are.</b> No names, school, class, phone numbers, Instagram or meeting up. The chat blocks these, and blocked attempts are logged.</li>
+          <li><b>Never ask who they are.</b> No names, school, class, phone numbers, Instagram or meeting up. The chat blocks contact details and plans to meet, and blocked attempts are logged.</li>
           <li><b>Don't promise secrecy.</b> If someone is in danger, the Emovra team has to know.</li>
           <li><b>Danger right now?</b> Share Tele-MANAS <b>14416</b> or Kiran <b>1800-599-0019</b>, then press <b>“Pass to the team”</b> in the chat.</li>
           <li><b>RED tickets</b> are urgent: you have 5 minutes. The Emovra team is always alerted too, so you're never handling it alone.</li>
