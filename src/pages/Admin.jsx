@@ -3,6 +3,7 @@ import axios from "axios";
 import ImpactDashboard from "../components/ImpactDashboard.jsx";
 import VolunteerApplications from "../components/VolunteerApplications.jsx";
 import VolunteerCare from "../components/VolunteerCare.jsx";
+import VolunteerActivity from "../components/VolunteerActivity.jsx";
 import { API_BASE } from "../config/api.js";
 
 export default function Admin() {
@@ -125,6 +126,7 @@ export default function Admin() {
       <ImpactDashboard token={token} />
 
       <VolunteerCare token={token} />
+      <VolunteerActivity token={token} />
 
       <VolunteerApplications token={token} />
 

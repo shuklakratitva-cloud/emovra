@@ -75,9 +75,13 @@ export default function CloudPrompts() {
       <div
         style={{
           position: "relative", height: 170, overflow: "hidden", borderRadius: 12, marginTop: 12,
-          background:
-            "linear-gradient(180deg, rgba(120,160,200,0.55), rgba(150,185,215,0.35))",
-          border: "1px solid rgba(157,193,224,0.35)",
+          // FIX: this used `border: 1px solid ...`, and a global card rule
+          // matches any div whose inline style has that text and repaints it
+          // with the card colour (!important). The sky turned white and the
+          // white clouds vanished. An inset shadow draws the same edge
+          // without matching that rule.
+          background: "linear-gradient(180deg, #9EB294, #CCCEB0)",
+          boxShadow: "inset 0 0 0 1px rgba(47,58,44,0.18)",
         }}
       >
         {clouds.map((c) => (

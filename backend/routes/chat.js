@@ -50,6 +50,7 @@ router.get("/:ticketId", async (req, res) => {
     closed: ticket.status === "SENT" || ticket.status === "ESCALATED",
     flagged: Boolean(flagged),
     volunteerName,
+    rated: side === "student" ? ticket.rating || null : undefined,
     messages: messages.map((m) => ({
       _id: m._id,
       from: m.from,
@@ -131,6 +132,29 @@ router.post("/:ticketId", async (req, res) => {
   });
 });
 
+/**
+ * POST /api/messages/:ticketId/rate  { value: "up" | "down" }
+ * The student, once, after the conversation has ended.
+ */
+router.post("/:ticketId/rate", async (req, res) => {
+  const raw = req.body?.value;
+  const value = raw === "up" ? "up" : raw === "down" ? "down" : null;
+  if (!value) return res.status(400).json({ msg: "Pick 👍 or 👎" });
+
+  const ticket = await Ticket.findById(req.params.ticketId);
+  const side = await sideFor(ticket, req.userId, req.user.role);
+  if (side !== "student") return res.status(403).json({ msg: "Not your conversation" });
+  if (ticket.status !== "SENT" && ticket.status !== "ESCALATED") {
+    return res.status(409).json({ msg: "You can rate once the chat has ended." });
+  }
+  const r = await Ticket.updateOne(
+    { _id: ticket._id, rating: null },
+    { $set: { rating: value, ratedAt: new Date() } }
+  );
+  if (r.modifiedCount !== 1) return res.status(409).json({ msg: "Already rated. Thank you!" });
+  res.json({ ok: true, rated: value });
+});
+
 /** POST /api/chat/:ticketId/escalate  { reason } */
 router.post("/:ticketId/escalate", async (req, res) => {
   const reason = String(req.body?.reason || "").trim().slice(0, 300);
@@ -157,6 +181,10 @@ router.post("/:ticketId/escalate", async (req, res) => {
     detail: reason || "no reason given",
   });
   await ticket.save();
+  if (side === "volunteer") {
+    // Passing a chat on safely counts as finishing it, for the certificate.
+    await User.updateOne({ _id: req.userId }, { $inc: { "volunteer.helped": 1 } });
+  }
 
   try {
     const mod = await import("../utils/ticketing.js");

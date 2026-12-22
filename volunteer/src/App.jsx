@@ -4,6 +4,7 @@ import Auth from "./pages/Auth.jsx";
 import Apply from "./pages/Apply.jsx";
 import Status from "./pages/Status.jsx";
 import Workspace from "./pages/Workspace.jsx";
+import { useLang } from "./i18n.jsx";
 
 /**
  * Signed out           -> Auth
@@ -17,6 +18,7 @@ export default function App() {
   const [user, setUser] = useState(getUser());
   const [state, setState] = useState({ loading: Boolean(getToken()), role: null, application: null, error: "" });
   const [reapplying, setReapplying] = useState(false);
+  const { t } = useLang();
 
   const refresh = useCallback(async () => {
     if (!getToken()) return;
@@ -59,13 +61,13 @@ export default function App() {
   };
 
   if (!token) return <Auth onSignedIn={onSignedIn} />;
-  if (state.loading) return <div className="empty"><p className="muted">Loading…</p></div>;
+  if (state.loading) return <div className="empty"><p className="muted">{t("Loading…")}</p></div>;
   if (state.error && !state.role) {
     return (
       <div className="wide">
         <div className="alert err">{state.error}</div>
-        <button className="btn" onClick={refresh}>Try again</button>{" "}
-        <button className="btn ghost" onClick={signOut}>Sign out</button>
+        <button className="btn" onClick={refresh}>{t("Try again")}</button>{" "}
+        <button className="btn ghost" onClick={signOut}>{t("Sign out")}</button>
       </div>
     );
   }

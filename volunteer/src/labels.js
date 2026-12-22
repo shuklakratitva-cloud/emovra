@@ -1,3 +1,4 @@
+// English text; pages pass these through t() so Hindi shows when chosen.
 export const SURFACE = {
   request: "Asked to talk",
   checkin: "From a check-in",

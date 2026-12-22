@@ -51,6 +51,11 @@ const ticketSchema = new mongoose.Schema(
     templateKey: { type: String, default: null },
     handBacks: { type: Number, default: 0 },
 
+    // The student's answer to "Did this help?" after the chat ends. Only
+    // admins see it, to spot volunteers who need more training.
+    rating: { type: String, enum: ["up", "down", null], default: null },
+    ratedAt: { type: Date, default: null },
+
     audit: [
       {
         at: { type: Date, default: Date.now },

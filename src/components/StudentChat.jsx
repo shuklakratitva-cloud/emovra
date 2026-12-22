@@ -38,6 +38,7 @@ export default function StudentChat({ ticketId, onClose }) {
   const [closed, setClosed] = useState(false);
   const [draft, setDraft] = useState('');
   const [err, setErr] = useState('');
+  const [rated, setRated] = useState(null);
   const endRef = useRef(null);
 
   const load = useCallback(async () => {
@@ -46,6 +47,7 @@ export default function StudentChat({ ticketId, onClose }) {
       setMessages(r.messages);
       setWho(r.volunteerName || '');
       setClosed(r.closed);
+      if (r.rated) setRated(r.rated);
       setErr('');
     } catch (e) {
       setErr(e.message);
@@ -61,6 +63,15 @@ export default function StudentChat({ ticketId, onClose }) {
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages.length]);
+
+  async function rate(value) {
+    setRated(value);
+    try {
+      await call(`/${ticketId}/rate`, { method: 'POST', body: JSON.stringify({ value }) });
+    } catch {
+      // Already rated, or the network blinked. Either way, nothing to fix.
+    }
+  }
 
   async function send(e) {
     e.preventDefault();
@@ -114,9 +125,18 @@ export default function StudentChat({ ticketId, onClose }) {
       {err && <p className="sc-err">{err}</p>}
 
       {closed ? (
-        <p className="sc-closed">
-          {t('sc.ended')}
-        </p>
+        <div className="sc-closed">
+          <p>{t('sc.ended')}</p>
+          {rated ? (
+            <p style={{ fontWeight: 600 }}>{t('sc.rateThanks')}</p>
+          ) : (
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' }}>
+              <span>{t('sc.rateQ')}</span>
+              <button type="button" onClick={() => rate('up')} aria-label={t('sc.rateUp')} style={{ fontSize: 20, background: 'transparent', border: '1px solid var(--border, #CCCEB0)', borderRadius: 999, padding: '4px 12px', cursor: 'pointer' }}>👍</button>
+              <button type="button" onClick={() => rate('down')} aria-label={t('sc.rateDown')} style={{ fontSize: 20, background: 'transparent', border: '1px solid var(--border, #CCCEB0)', borderRadius: 999, padding: '4px 12px', cursor: 'pointer' }}>👎</button>
+            </div>
+          )}
+        </div>
       ) : (
         <form className="sc-box" onSubmit={send}>
           <textarea
