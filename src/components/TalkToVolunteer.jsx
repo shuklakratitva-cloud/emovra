@@ -15,27 +15,14 @@
 import { useEffect, useState, useCallback } from 'react';
 import StudentChat from './StudentChat';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
+import { callSupport as call } from '../utils/supportApi.js';
 
-const API = import.meta.env.VITE_API_URL || '';
-
-async function call(path, options = {}) {
-  const res = await fetch(`${API}/api/support${path}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${localStorage.getItem('token')}`,
-      ...(options.headers || {}),
-    },
-  });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.msg || body.error || 'Something went wrong');
-  return body;
-}
 
 export default function TalkToVolunteer({ lang: langProp }) {
   const { t, lang: appLang } = useLanguage();
   const lang = langProp || appLang || 'en';
   const [ticket, setTicket] = useState(null);
+  const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -43,6 +30,8 @@ export default function TalkToVolunteer({ lang: langProp }) {
     try {
       const r = await call('/mine');
       setTicket(r.ticket);
+      setResult(r.result || null);
+      setErr('');
     } catch (e) {
       setErr(e.message);
     }
@@ -52,12 +41,24 @@ export default function TalkToVolunteer({ lang: langProp }) {
     refresh();
   }, [refresh]);
 
-  // While waiting, check every five seconds to see if someone picked it up.
+  // Check every five seconds: while waiting, to see if someone picked it up;
+  // while chatting, in case the volunteer had to hand over or it ended.
+  const live = Boolean(ticket);
   useEffect(() => {
-    if (!ticket?.waiting) return;
+    if (!live) return;
     const poll = setInterval(refresh, 5000);
     return () => clearInterval(poll);
-  }, [ticket?.waiting, refresh]);
+  }, [live, refresh]);
+
+  async function done() {
+    const id = result._id;
+    setResult(null);
+    try {
+      await call(`/${id}/seen`, { method: 'POST' });
+    } catch {
+      // It will simply show once more next time.
+    }
+  }
 
   async function request() {
     setBusy(true);
@@ -85,9 +86,27 @@ export default function TalkToVolunteer({ lang: langProp }) {
     }
   }
 
-  // ---- connected: hand over to the chat
-  if (ticket?.connected) {
-    return <StudentChat ticketId={ticket._id} />;
+  // ---- connected, or just ended: the chat. Same place in the tree for both,
+  // so the last message and the rating appear without a flicker.
+  const chatId = ticket?.connected ? ticket._id : !ticket && result?.kind === 'chat' ? result._id : null;
+  if (chatId) {
+    return (
+      <div className="ttv">
+        <StudentChat key={chatId} ticketId={chatId} />
+        {!ticket && <button className="ttv-btn" onClick={done}>{t('ttv.done')}</button>}
+      </div>
+    );
+  }
+
+  // ---- something a volunteer sent, or nobody was free
+  if (!ticket && result) {
+    return (
+      <div className="ttv">
+        <h3>{t(result.kind === 'missed' ? 'ttv.missedTitle' : 'ttv.resourceTitle')}</h3>
+        <p style={{ whiteSpace: 'pre-line', fontSize: 14, color: 'var(--text)' }}>{result.kind === 'missed' ? t('ttv.missedBody') : result.text}</p>
+        <button className="ttv-btn" onClick={done}>{t('ttv.done')}</button>
+      </div>
+    );
   }
 
   // ---- waiting
