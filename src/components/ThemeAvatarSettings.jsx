@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { applyThemeVars } from "../utils/applyTheme.js";
 import { LOOKS, getAppLook, setAppLook } from "../utils/appLook.js";
+import AppLockSettings from "./AppLockSettings.jsx";
 import HSLColorPicker from "./HSLColorPicker.jsx";
 import { extractThemeFromImage } from "../utils/extractColors.js";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
@@ -1404,6 +1405,8 @@ export default function ThemeAvatarSettings({ onProfileUpdate }) {
           {pushMsg && <p style={{ fontSize: 11, opacity: 0.6, marginTop: 8 }}>{pushMsg}</p>}
         </div>
       )}
+
+      <AppLockSettings />
 
       <div style={{ marginTop: 28, paddingTop: 20, borderTop: "1px solid var(--border)" }}>
         <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>

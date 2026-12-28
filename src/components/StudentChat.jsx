@@ -11,14 +11,14 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
+import { API_BASE } from '../config/api.js';
 
-const API = import.meta.env.VITE_API_URL || '';
 
 const clock = (iso) =>
   new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
 async function call(path, options = {}) {
-  const res = await fetch(`${API}/api/messages${path}`, {
+  const res = await fetch(`${API_BASE}/messages${path}`, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -41,7 +41,7 @@ const SC_CSS = `
 .sc-note { margin: 0; font-size: 12px; color: #5B6656; background: #F1EFD9; border-radius: 10px; padding: 8px 10px; line-height: 1.5; }
 .sc-log { flex: 1; min-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 4px 2px; }
 .sc-bubble { max-width: 82%; border-radius: 14px; padding: 8px 12px; line-height: 1.45; }
-.sc-bubble p { margin: 0; }
+.sc-bubble p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
 .sc-bubble time { display: block; font-size: 10px; opacity: .6; margin-top: 2px; text-align: right; }
 .sc-theirs { align-self: flex-start; background: #FFFDF6; border: 1px solid #CCCEB0; border-bottom-left-radius: 4px; }
 .sc-mine { align-self: flex-end; background: #DDE6D3; border-bottom-right-radius: 4px; }

@@ -16,8 +16,10 @@ const messageSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
-    // "student" | "volunteer" | "system"
-    from: { type: String, enum: ["student", "volunteer", "system"], required: true },
+    // "student" | "volunteer" | "system" | "handover"
+    // "handover" is a note from one volunteer to the next. NEVER sent to the
+    // student: GET /api/messages/:ticketId keeps it out of `messages`.
+    from: { type: String, enum: ["student", "volunteer", "system", "handover"], required: true },
     // who actually sent it, for the audit trail. Never sent to the other side.
     senderId: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
 

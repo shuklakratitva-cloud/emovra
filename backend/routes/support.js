@@ -1,6 +1,7 @@
 import express from "express";
 import protect from "../middleware/auth.js";
 import Ticket from "../models/Ticket.js";
+import TEMPLATES from "../data/responseTemplates.js";
 
 const router = express.Router();
 router.use(protect);
@@ -9,6 +10,35 @@ router.use(protect);
  * The student's own side of the queue.
  * This is what "Talk to a volunteer" talks to.
  */
+
+// How long a finished ticket keeps showing if the student never presses Done.
+const RESULT_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * The newest finished thing the student hasn't dismissed yet:
+ *   "chat"      a conversation that ended (its last message is the resource)
+ *   "resource"  sent to them after a check-in, without them asking
+ *   "missed"    they asked, and nobody was free
+ */
+async function latestResult(studentId) {
+  const t = await Ticket.findOne({
+    studentId,
+    seenAt: null,
+    updatedAt: { $gt: new Date(Date.now() - RESULT_MS) },
+    $or: [
+      { status: "SENT" },
+      { origin: "student", status: "ESCALATED" },
+      { origin: "student", status: "CLOSED", acceptedBy: { $ne: null } }, // not ones they cancelled
+    ],
+  })
+    .sort({ updatedAt: -1 })
+    .select("status origin lang templateKey acceptedBy")
+    .lean();
+  if (!t) return null;
+  if (t.origin === "student") return { _id: t._id, kind: t.acceptedBy ? "chat" : "missed" };
+  const body = TEMPLATES[t.templateKey]?.body;
+  return body ? { _id: t._id, kind: "resource", text: body[t.lang] || body.en } : null;
+}
 
 const LANGS = ["en", "hi", "hinglish"];
 
@@ -19,13 +49,14 @@ const LANGS = ["en", "hi", "hinglish"];
 router.get("/mine", async (req, res) => {
   const ticket = await Ticket.findOne({
     studentId: req.userId,
+    origin: "student", // a flagged check-in has no chat, so never show it as one
     status: { $in: ["OPEN", "ACCEPTED"] },
   })
     .sort({ createdAt: -1 })
     .select("status origin lang createdAt acceptedAt")
     .lean();
 
-  if (!ticket) return res.json({ ticket: null });
+  if (!ticket) return res.json({ ticket: null, result: await latestResult(req.userId) });
 
   // How many people are ahead of them. Honest, not a fake "2 minutes".
   let ahead = 0;
@@ -59,6 +90,7 @@ router.post("/request", async (req, res) => {
   // anyone filling the queue on their own.
   const existing = await Ticket.findOne({
     studentId: req.userId,
+    origin: "student", // a flagged check-in has no chat, so never show it as one
     status: { $in: ["OPEN", "ACCEPTED"] },
   }).lean();
 
@@ -113,7 +145,7 @@ router.post("/request", async (req, res) => {
  */
 router.post("/:ticketId/cancel", async (req, res) => {
   const ticket = await Ticket.findOneAndUpdate(
-    { _id: req.params.ticketId, studentId: req.userId, status: "OPEN" },
+    { _id: req.params.ticketId, studentId: req.userId, origin: "student", status: "OPEN" },
     {
       $set: { status: "CLOSED" },
       $push: { audit: { actor: req.userId, action: "STUDENT_CANCELLED" } },
@@ -123,6 +155,15 @@ router.post("/:ticketId/cancel", async (req, res) => {
   if (!ticket) {
     return res.status(409).json({ msg: "A volunteer has already picked this up." });
   }
+  res.json({ ok: true });
+});
+
+/** POST /api/support/:ticketId/seen — the student pressed Done */
+router.post("/:ticketId/seen", async (req, res) => {
+  await Ticket.updateOne(
+    { _id: req.params.ticketId, studentId: req.userId, status: { $in: ["SENT", "ESCALATED", "CLOSED"] } },
+    { $set: { seenAt: new Date() } }
+  );
   res.json({ ok: true });
 });
 

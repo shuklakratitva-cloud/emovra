@@ -7,6 +7,7 @@ import {
   checkVolunteerMessage,
   checkStudentMessage,
 } from "../utils/messageFilter.js";
+import { touchChat } from "../utils/ticketing.js";
 
 const router = express.Router();
 router.use(protect);
@@ -28,10 +29,16 @@ router.get("/:ticketId", async (req, res) => {
   const side = await sideFor(ticket, req.userId, req.user.role);
   if (!side) return res.status(403).json({ msg: "Not your conversation" });
 
-  const messages = await Message.find({ ticketId: ticket._id })
+  const all = await Message.find({ ticketId: ticket._id })
     .sort({ createdAt: 1 })
     .limit(300)
     .lean();
+  // Handover notes are between volunteers. The student never gets them.
+  const messages = all.filter((m) => m.from !== "handover");
+  const handover =
+    side === "student"
+      ? undefined
+      : all.filter((m) => m.from === "handover").map((m) => ({ _id: m._id, text: m.text, createdAt: m.createdAt }));
 
   let volunteerName = "A volunteer";
   if (ticket.acceptedBy) {
@@ -47,7 +54,8 @@ router.get("/:ticketId", async (req, res) => {
   res.json({
     side,
     status: ticket.status,
-    closed: ticket.status === "SENT" || ticket.status === "ESCALATED",
+    closed: ["SENT", "ESCALATED", "CLOSED"].includes(ticket.status),
+    handover,
     flagged: Boolean(flagged),
     volunteerName,
     rated: side === "student" ? ticket.rating || null : undefined,
@@ -122,6 +130,7 @@ router.post("/:ticketId", async (req, res) => {
     senderId: req.userId,
     text,
   });
+  await touchChat(ticket._id, side);
 
   res.status(201).json({
     _id: msg._id,
@@ -144,7 +153,7 @@ router.post("/:ticketId/rate", async (req, res) => {
   const ticket = await Ticket.findById(req.params.ticketId);
   const side = await sideFor(ticket, req.userId, req.user.role);
   if (side !== "student") return res.status(403).json({ msg: "Not your conversation" });
-  if (ticket.status !== "SENT" && ticket.status !== "ESCALATED") {
+  if (!["SENT", "ESCALATED", "CLOSED"].includes(ticket.status)) {
     return res.status(409).json({ msg: "You can rate once the chat has ended." });
   }
   const r = await Ticket.updateOne(

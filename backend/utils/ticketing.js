@@ -2,8 +2,63 @@ import webpush from "web-push";
 import Ticket from "../models/Ticket.js";
 import User from "../models/User.js";
 import PushSubscription from "../models/PushSubscription.js";
+import Message from "../models/Message.js";
 
 export const RESPONSE_WINDOW_MS = 15 * 60 * 1000;
+/** How long a chat stays open while the STUDENT is the one who hasn't replied. */
+export const QUIET_WINDOW_MS = 60 * 60 * 1000;
+
+/** The fields that put a taken ticket back in the queue. */
+export const reopenFields = () => ({
+  status: "OPEN",
+  acceptedBy: null,
+  acceptedAt: null,
+  dueAt: null,
+  waitingOn: "volunteer",
+  openedAt: new Date(),
+});
+
+/** Lines the app itself adds to a chat, in the student's language. */
+const SYSTEM_LINES = {
+  handover: {
+    en: "Your volunteer had to step away. Your chat is safe, and we're finding someone else.",
+    hi: "आपके वॉलंटियर को जाना पड़ा। आपकी चैट सुरक्षित है, हम किसी और को ढूँढ रहे हैं।",
+    hinglish: "Aapke volunteer ko jaana pada. Aapki chat safe hai, hum kisi aur ko dhoondh rahe hain.",
+  },
+  quiet: {
+    en: "This chat closed because it was quiet for an hour. You can ask to talk again any time.",
+    hi: "एक घंटे तक कोई संदेश नहीं आया, इसलिए यह चैट बंद हो गई। आप कभी भी फिर से बात करने के लिए कह सकते हैं।",
+    hinglish: "Ek ghante tak koi message nahi aaya, isliye yeh chat band ho gayi. Aap kabhi bhi phir se baat karne ke liye keh sakte ho.",
+  },
+};
+export async function addSystemLine(ticket, line) {
+  await Message.create({
+    ticketId: ticket._id,
+    from: "system",
+    text: SYSTEM_LINES[line][ticket.lang] || SYSTEM_LINES[line].en,
+  });
+}
+
+/**
+ * Keep a live chat alive. Called after every message that goes through.
+ * Volunteer wrote: the student has an hour. Student wrote: the volunteer has
+ * 15 minutes, counted from the FIRST unanswered message, so a student who
+ * keeps writing to someone who has left still gets a new volunteer.
+ */
+export async function touchChat(ticketId, side) {
+  const now = Date.now();
+  if (side === "volunteer") {
+    await Ticket.updateOne(
+      { _id: ticketId, status: "ACCEPTED" },
+      { $set: { waitingOn: "student", dueAt: new Date(now + QUIET_WINDOW_MS) } }
+    );
+  } else {
+    await Ticket.updateOne(
+      { _id: ticketId, status: "ACCEPTED", waitingOn: "student" },
+      { $set: { waitingOn: "volunteer", dueAt: new Date(now + RESPONSE_WINDOW_MS) } }
+    );
+  }
+}
 
 /**
  * Called from saveAnalysis once a row has been written.
@@ -190,7 +245,7 @@ async function notifyEscalation(ticket) {
 }
 
 /**
- * Expire accepted tickets nobody acted on, and re-open them once.
+ * Tidy up tickets that ran out of time.
  * Call from server.js: setInterval(sweepTickets, 60_000)
  */
 export async function sweepTickets() {
@@ -199,23 +254,38 @@ export async function sweepTickets() {
   const stale = await Ticket.find({
     status: "ACCEPTED",
     dueAt: { $lt: now },
-  }).select("_id handBacks");
+  }).select("_id handBacks waitingOn origin lang");
 
   for (const t of stale) {
+    // Re-checked inside the update: a message may have arrived just now.
+    const still = { _id: t._id, status: "ACCEPTED", dueAt: { $lt: now } };
+
+    // The volunteer answered and the student went quiet. Nobody is late.
+    if (t.waitingOn === "student") {
+      const r = await Ticket.updateOne(still, {
+        $set: { status: "CLOSED", dueAt: null },
+        $push: { audit: { action: "CHAT_WENT_QUIET" } },
+      });
+      if (r.modifiedCount) await addSystemLine(t, "quiet");
+      continue;
+    }
+
+    // The volunteer didn't act. First time: back to the queue. Second time:
+    // to the team, rather than quietly dropping it.
     const reopen = t.handBacks < 1;
-    await Ticket.updateOne(
-      { _id: t._id, status: "ACCEPTED" },
-      {
-        $set: {
-          status: reopen ? "OPEN" : "EXPIRED",
-          acceptedBy: null,
-          acceptedAt: null,
-          dueAt: null,
-        },
-        $inc: { handBacks: 1 },
-        $push: { audit: { action: reopen ? "TIMEOUT_REOPEN" : "TIMEOUT_EXPIRE" } },
-      }
-    );
+    const r = await Ticket.updateOne(still, {
+      $set: reopen ? reopenFields() : { status: "ESCALATED", acceptedBy: null, dueAt: null },
+      $inc: { handBacks: 1 },
+      $push: { audit: { action: reopen ? "TIMEOUT_REOPEN" : "TIMEOUT_ESCALATED" } },
+    });
+    if (!r.modifiedCount) continue;
+    const full = await Ticket.findById(t._id);
+    if (reopen) {
+      if (t.origin === "student") await addSystemLine(t, "handover");
+      await notifyVolunteers(full).catch((e) => console.error("[ticketing] reopen push failed:", e.message));
+    } else {
+      await notifyEscalation(full);
+    }
   }
 
   // Anything still OPEN after 30 minutes nobody has claimed.
@@ -223,14 +293,15 @@ export async function sweepTickets() {
   const abandoned = await Ticket.find({
     status: "OPEN",
     riskLevel: "ORANGE",
-    createdAt: { $lt: cutoff },
+    $or: [{ openedAt: { $lt: cutoff } }, { openedAt: null, createdAt: { $lt: cutoff } }],
   }).select("_id");
 
   for (const t of abandoned) {
-    await Ticket.updateOne(
+    const r = await Ticket.updateOne(
       { _id: t._id, status: "OPEN" },
       { $set: { status: "ESCALATED" }, $push: { audit: { action: "UNCLAIMED_ESCALATED" } } }
     );
+    if (!r.modifiedCount) continue;
     const full = await Ticket.findById(t._id);
     if (full) await notifyEscalation(full);
   }

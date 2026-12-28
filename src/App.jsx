@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import { LanguageProvider } from "./i18n/LanguageContext.jsx"; // NEW: Hindi/English language support
 import BackgroundVideo from "./components/BackgroundVideo.jsx";
+import AppLock from "./components/AppLock.jsx"; // optional PIN over /app, /dashboard and /admin
 import StickerMagic from "./components/StickerMagic.jsx"; // tap a sticker: a calming line + a short gentle sound // device-local background video, painted behind every route
 import LandingPage from "./pages/LandingPage";
 import MindGuardApp from "./pages/MindGuardApp";
@@ -32,6 +33,7 @@ export default function App() {
           video and re-read the blob from IndexedDB each time. */}
       <BackgroundVideo />
       <StickerMagic />
+      <AppLock>
       <Routes>
         <Route path="/" element={<LandingPage />} />
 
@@ -65,6 +67,7 @@ export default function App() {
             with zero explanation - now shows a real 404 page instead */}
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </AppLock>
     </LanguageProvider>
   );
 }
