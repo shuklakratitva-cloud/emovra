@@ -47,8 +47,16 @@ const ticketSchema = new mongoose.Schema(
     acceptedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
     acceptedAt: { type: Date, default: null },
     dueAt: { type: Date, default: null },
+    // Whose turn it is in the chat. dueAt is 15 min when the volunteer owes a
+    // reply, and an hour when the student does (see touchChat in ticketing.js).
+    waitingOn: { type: String, enum: ["volunteer", "student"], default: "volunteer" },
+    // When it last went BACK into the queue, so a long chat that is handed
+    // over gets its own 30 minutes instead of escalating at once.
+    openedAt: { type: Date, default: null },
     sentAt: { type: Date, default: null },
     templateKey: { type: String, default: null },
+    // The student has read the result (resource, or "chat ended") and pressed Done.
+    seenAt: { type: Date, default: null },
     handBacks: { type: Number, default: 0 },
 
     // The student's answer to "Did this help?" after the chat ends. Only
