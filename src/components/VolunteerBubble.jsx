@@ -41,7 +41,8 @@ export default function VolunteerBubble({ raised = false }) {
         .vb-panel{width:min(340px,calc(100vw - 36px));max-height:min(70vh,520px);overflow:auto;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.18);background:var(--card-bg,#fff);border:1px solid var(--border,rgba(47,58,44,.14))}
         .vb-panel .ttv{border:none;box-shadow:none;padding-top:2px}
         .vb-panel .ttv{max-width:none;margin:0}
-        .vb-panel .sc{max-height:min(52vh,390px);margin-bottom:10px}
+        .vb-panel .sc{max-height:none;margin-bottom:10px}
+        .vb-panel .sc-log{flex:none;min-height:80px;max-height:clamp(80px,calc(70vh - 270px),260px)}
         .vb-panel .sc-bubble p{font-size:14px;color:#2F3A2C}
         .vb-head{display:flex;justify-content:flex-end;margin-bottom:-6px}
         .vb-x{background:transparent;border:none;font-size:20px;cursor:pointer;color:var(--muted,#5B6656);padding:4px 8px}
