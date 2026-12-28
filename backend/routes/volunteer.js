@@ -4,10 +4,11 @@ import protect from "../middleware/auth.js";
 import isVolunteer from "../middleware/isVolunteer.js";
 import Ticket from "../models/Ticket.js";
 import TEMPLATES from "../data/responseTemplates.js";
-import { RESPONSE_WINDOW_MS } from "../utils/ticketing.js";
+import { RESPONSE_WINDOW_MS, reopenFields, addSystemLine, notifyVolunteersForTicket } from "../utils/ticketing.js";
 import User from "../models/User.js";
 import VolunteerCheckin from "../models/VolunteerCheckin.js";
 import Message from "../models/Message.js";
+import { checkVolunteerMessage } from "../utils/messageFilter.js";
 import PushSubscription from "../models/PushSubscription.js";
 import { LESSONS, QUESTIONS, LESSONS_HI, QUESTIONS_HI, PASS_MARK, TRAINING_POINTS, ON_TIME_POINTS, CERT_HELPED } from "../data/volunteerTraining.js";
 
@@ -32,7 +33,7 @@ router.use(protect, isVolunteer);
 
 /** Fields a volunteer may see. No entryId, no studentId, no text. */
 const VIEW =
-  "riskLevel origin lang surface status acceptedBy acceptedAt dueAt templateKey createdAt";
+  "riskLevel origin lang surface status acceptedBy acceptedAt dueAt waitingOn templateKey createdAt";
 
 /** GET /api/volunteer/templates */
 router.get("/templates", (req, res) => {
@@ -105,6 +106,7 @@ router.post("/tickets/:id/accept", async (req, res) => {
         acceptedBy: req.userId,
         acceptedAt: now,
         dueAt: new Date(now.getTime() + windowMs),
+        waitingOn: "volunteer",
       },
       $push: { audit: { at: now, actor: req.userId, action: "ACCEPT" } },
     },
@@ -133,18 +135,32 @@ router.post("/tickets/:id/accept", async (req, res) => {
   res.json(ticket);
 });
 
-/** POST /api/volunteer/tickets/:id/handback — never penalised */
+/**
+ * POST /api/volunteer/tickets/:id/handback   { note? }   never penalised
+ * The note is for the next volunteer only. It goes through the same filter as
+ * chat messages, so names of apps, numbers and handles can't be passed along.
+ */
 router.post("/tickets/:id/handback", async (req, res) => {
+  const note = String(req.body?.note || "").trim().slice(0, 300);
+  if (note) {
+    const check = checkVolunteerMessage(note);
+    if (check.blocked) return res.status(422).json({ error: check.reason });
+  }
   const ticket = await Ticket.findOneAndUpdate(
     { _id: req.params.id, status: "ACCEPTED", acceptedBy: req.userId },
     {
-      $set: { status: "OPEN", acceptedBy: null, acceptedAt: null, dueAt: null },
+      $set: reopenFields(),
       $inc: { handBacks: 1 },
       $push: { audit: { actor: req.userId, action: "HANDBACK" } },
     },
     { returnDocument: "after", projection: VIEW }
   );
   if (!ticket) return res.status(404).json({ error: "Not yours or not accepted" });
+  if (ticket.origin === "student") {
+    if (note) await Message.create({ ticketId: ticket._id, from: "handover", senderId: req.userId, text: note });
+    await addSystemLine(ticket, "handover");
+  }
+  notifyVolunteersForTicket(ticket).catch((e) => console.error("[volunteer] handback push failed:", e.message));
   res.json(ticket);
 });
 
@@ -168,12 +184,24 @@ router.post("/tickets/:id/send", async (req, res) => {
   );
   if (!ticket) return res.status(404).json({ error: "Not yours or not accepted" });
 
-  // Student delivery goes here. Built in a later section.
+  // Delivery: the resource becomes the last message on the ticket, and
+  // GET /api/support/mine shows it to the student until they press Done.
+  // An anonymous check-in has no account to deliver to, so say so.
+  const delivered = Boolean(ticket.studentId);
+  if (delivered) {
+    const { body } = TEMPLATES[templateKey];
+    await Message.create({
+      ticketId: ticket._id,
+      from: "volunteer",
+      senderId: req.userId,
+      text: body[ticket.lang] || body.en,
+    });
+  }
 
   await User.updateOne({ _id: req.userId }, { $inc: { "volunteer.helped": 1 } });
   const inWindow = Boolean(ticket.dueAt && now <= ticket.dueAt);
   if (inWindow) await addPoints(req.userId, ON_TIME_POINTS, "Resource sent in time");
-  res.json({ ok: true, inWindow, points: inWindow ? ON_TIME_POINTS : 0 });
+  res.json({ ok: true, delivered, inWindow, points: inWindow ? ON_TIME_POINTS : 0 });
 });
 
 // ------------------------------------------------------------------ points
@@ -522,7 +550,7 @@ async function releaseTickets(volunteerId, adminId, why) {
   await Ticket.updateMany(
     { acceptedBy: volunteerId, status: "ACCEPTED" },
     {
-      $set: { status: "OPEN", acceptedBy: null, acceptedAt: null, dueAt: null },
+      $set: reopenFields(),
       $push: { audit: { at: new Date(), actor: adminId, action: "RELEASED", detail: why } },
     }
   );
