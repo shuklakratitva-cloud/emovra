@@ -1,7 +1,7 @@
 import express from "express";
 import protect from "../middleware/auth.js";
 import Ticket from "../models/Ticket.js";
-import User from "../models/User.js";
+import Message from "../models/Message.js";
 import TEMPLATES from "../data/responseTemplates.js";
 
 const router = express.Router();
@@ -41,25 +41,9 @@ async function latestResult(studentId) {
   return body ? { _id: t._id, kind: "resource", text: body[t.lang] || body.en } : null;
 }
 
-/**
- * Could anyone answer? True when there is at least one volunteer who is
- * approved, trained and not paused, or an admin who is on shift right now
- * (shifts end by themselves after 12 hours). When false the bubble shows
- * Tele-MANAS instead of a button nobody would answer.
- */
-async function someoneCanAnswer() {
-  const found = await User.exists({
-    $or: [
-      { role: "volunteer", "volunteer.trainingPassedAt": { $ne: null }, "volunteer.paused": { $ne: true } },
-      {
-        role: "admin",
-        "volunteer.onShift": true,
-        "volunteer.shiftSince": { $gt: new Date(Date.now() - 12 * 60 * 60 * 1000) },
-      },
-    ],
-  });
-  return Boolean(found);
-}
+// After this long with nobody joining, the bubble says so and offers 14416.
+// The request stays in the queue the whole time.
+const SLOW_MS = 2 * 60 * 1000;
 
 const LANGS = ["en", "hi", "hinglish"];
 
@@ -74,13 +58,10 @@ router.get("/mine", async (req, res) => {
     status: { $in: ["OPEN", "ACCEPTED"] },
   })
     .sort({ createdAt: -1 })
-    .select("status origin lang createdAt acceptedAt")
+    .select("status origin lang createdAt openedAt acceptedAt")
     .lean();
 
-  if (!ticket) {
-    const [result, available] = await Promise.all([latestResult(req.userId), someoneCanAnswer()]);
-    return res.json({ ticket: null, result, available });
-  }
+  if (!ticket) return res.json({ ticket: null, result: await latestResult(req.userId) });
 
   // How many people are ahead of them. Honest, not a fake "2 minutes".
   let ahead = 0;
@@ -91,12 +72,28 @@ router.get("/mine", async (req, res) => {
     });
   }
 
+  // The newest line written TO the student, so the red dot can tell a new
+  // message from one they have already seen. Handover notes never count.
+  let latest = null;
+  if (ticket.status === "ACCEPTED") {
+    const m = await Message.findOne({ ticketId: ticket._id, from: { $in: ["volunteer", "system"] } })
+      .sort({ createdAt: -1 })
+      .select("_id")
+      .lean();
+    latest = m?._id || null;
+  }
+
+  // openedAt is set when a chat goes back in the queue, so the wait restarts.
+  const waitedMs = Date.now() - new Date(ticket.openedAt || ticket.createdAt).getTime();
+
   res.json({
     ticket: {
       _id: ticket._id,
       status: ticket.status,
       waiting: ticket.status === "OPEN",
       connected: ticket.status === "ACCEPTED",
+      slow: ticket.status === "OPEN" && waitedMs >= SLOW_MS,
+      latest,
       ahead,
       createdAt: ticket.createdAt,
     },
