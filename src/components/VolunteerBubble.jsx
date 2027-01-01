@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import TalkToVolunteer from "./TalkToVolunteer.jsx";
-import { callSupport } from "../utils/supportApi.js";
+import { callSupport, isChatSeen } from "../utils/supportApi.js";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 
 // "Talk to a volunteer" as a chat bubble in the bottom-right corner.
@@ -16,7 +16,7 @@ export default function VolunteerBubble({ raised = false }) {
     if (open || !localStorage.getItem("token")) return;
     let on = true;
     const look = () => callSupport("/mine")
-      .then((r) => on && setNews(Boolean(r.ticket?.connected || r.result)))
+      .then((r) => on && setNews(Boolean(r.result || (r.ticket?.latest && !isChatSeen(r.ticket.latest)))))
       .catch(() => {});
     look();
     const id = setInterval(look, 60000);
