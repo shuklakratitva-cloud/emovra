@@ -15,7 +15,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import StudentChat from './StudentChat';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
-import { callSupport as call } from '../utils/supportApi.js';
+import { callSupport as call, markChatSeen } from '../utils/supportApi.js';
 
 
 export default function TalkToVolunteer({ lang: langProp }) {
@@ -23,7 +23,6 @@ export default function TalkToVolunteer({ lang: langProp }) {
   const lang = langProp || appLang || 'en';
   const [ticket, setTicket] = useState(null);
   const [result, setResult] = useState(null);
-  const [available, setAvailable] = useState(true);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -32,7 +31,7 @@ export default function TalkToVolunteer({ lang: langProp }) {
       const r = await call('/mine');
       setTicket(r.ticket);
       setResult(r.result || null);
-      if (!r.ticket) setAvailable(r.available !== false);
+      markChatSeen(r.ticket?.latest); // the panel is open, so it's on screen
       setErr('');
     } catch (e) {
       setErr(e.message);
@@ -111,6 +110,20 @@ export default function TalkToVolunteer({ lang: langProp }) {
     );
   }
 
+  // ---- two minutes and nobody has joined. Still in the queue.
+  if (ticket?.waiting && ticket.slow) {
+    return (
+      <div className="ttv ttv-waiting">
+        <h3>{t('ttv.noneTitle')}</h3>
+        <p style={{ fontSize: 14, color: 'var(--text)' }}>{t('ttv.noneBody')}</p>
+        <a className="ttv-btn" href="tel:14416" style={{ display: 'inline-block', textDecoration: 'none' }}>{t('ttv.noneCall')}</a>
+        <p className="ttv-small">{t('ttv.stillWaiting')}</p>
+        <button className="ttv-ghost" onClick={cancel}>{t('ttv.stopWaiting')}</button>
+        {err && <p className="ttv-err">{err}</p>}
+      </div>
+    );
+  }
+
   // ---- waiting
   if (ticket?.waiting) {
     return (
@@ -129,17 +142,6 @@ export default function TalkToVolunteer({ lang: langProp }) {
           {t('ttv.cancel')}
         </button>
         {err && <p className="ttv-err">{err}</p>}
-      </div>
-    );
-  }
-
-  // ---- nobody could answer: say so, and give a number that always works
-  if (!available) {
-    return (
-      <div className="ttv">
-        <h3>{t('ttv.noneTitle')}</h3>
-        <p style={{ fontSize: 14, color: 'var(--text)' }}>{t('ttv.noneBody')}</p>
-        <a className="ttv-btn" href="tel:14416" style={{ display: 'inline-block', textDecoration: 'none' }}>{t('ttv.noneCall')}</a>
       </div>
     );
   }

@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { isValidPhoneNumber } from "libphonenumber-js";
-import LegalCookieBanner from "./LegalCookieBanner";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 import LanguageToggle from "./LanguageToggle.jsx";
 
@@ -347,7 +346,6 @@ export default function Auth({ onAuth }) {
         {isSignup? t("auth.alreadyHaveAccount") : t("auth.dontHaveAccount")}{" "}
         <span onClick={() => setIsSignup(!isSignup)} style={{ color: "var(--accent-ink, #4F6B45)", cursor: "pointer", textDecoration: "underline" }}>{isSignup? t("auth.signIn") : t("auth.signUp")}</span>
       </p>
-      <LegalCookieBanner />
     </div>
   );
 }

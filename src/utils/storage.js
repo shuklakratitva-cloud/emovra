@@ -33,6 +33,7 @@ const EXTRA_SENSITIVE_KEYS = [
   "emovra_creative_data",
   "emovra_calm_garden",
   "emovra_lk",
+  "emovra_chat_seen",
   "emovra_app_lock", // the PIN belongs to this student, not the next one
 ];
 export function saveToStorage(k, v) {
