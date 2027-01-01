@@ -23,6 +23,7 @@ export default function TalkToVolunteer({ lang: langProp }) {
   const lang = langProp || appLang || 'en';
   const [ticket, setTicket] = useState(null);
   const [result, setResult] = useState(null);
+  const [available, setAvailable] = useState(true);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -31,6 +32,7 @@ export default function TalkToVolunteer({ lang: langProp }) {
       const r = await call('/mine');
       setTicket(r.ticket);
       setResult(r.result || null);
+      if (!r.ticket) setAvailable(r.available !== false);
       setErr('');
     } catch (e) {
       setErr(e.message);
@@ -127,6 +129,17 @@ export default function TalkToVolunteer({ lang: langProp }) {
           {t('ttv.cancel')}
         </button>
         {err && <p className="ttv-err">{err}</p>}
+      </div>
+    );
+  }
+
+  // ---- nobody could answer: say so, and give a number that always works
+  if (!available) {
+    return (
+      <div className="ttv">
+        <h3>{t('ttv.noneTitle')}</h3>
+        <p style={{ fontSize: 14, color: 'var(--text)' }}>{t('ttv.noneBody')}</p>
+        <a className="ttv-btn" href="tel:14416" style={{ display: 'inline-block', textDecoration: 'none' }}>{t('ttv.noneCall')}</a>
       </div>
     );
   }
